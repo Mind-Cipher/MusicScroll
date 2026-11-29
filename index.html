@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="谱架">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
 <title>谱架</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
@@ -42,7 +44,8 @@ button,label.btn{cursor:pointer}
 
 /* ---------- library ---------- */
 #library{max-width:780px;margin:0 auto;padding:0 22px 72px}
-.masthead{padding:52px 0 6px}
+.masthead{position:relative;padding:52px 0 6px}
+.langbtn{position:absolute;top:10px;right:0;min-height:38px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px;font-weight:600}
 .staff{position:relative;height:57.5px;margin-bottom:26px;
   background:repeating-linear-gradient(to bottom,var(--line) 0 1.5px,transparent 1.5px 14px)}
 .staff::after{content:"";position:absolute;right:0;top:0;bottom:0;width:11px;
@@ -81,14 +84,20 @@ button,label.btn{cursor:pointer}
 .view{position:absolute;inset:0}
 #scrollView{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-top:env(safe-area-inset-top,0px)}
 #pages{max-width:1500px;margin:0 auto;padding-bottom:65vh}
-#pages img{display:block;width:100%;height:auto;background:#fff;margin:0 0 6px}
+.pg{position:relative;margin:0 0 6px}
+#pages img{display:block;width:100%;height:auto;background:#fff}
 #pages img,.half img{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #pageView{touch-action:manipulation}
 #stage{position:absolute;left:0;right:0;top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px)}
 .half{position:absolute;left:0;right:0;overflow:hidden}
 .half img{position:absolute;background:#fff}
+svg.ink{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.marking svg.ink{pointer-events:auto;touch-action:none;cursor:crosshair}
+.swatch{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.45);padding:0}
+.swatch[aria-pressed="true"]{outline:3px solid #D7A64A;outline-offset:2px}
+.tb.confirm{background:#A3322A;border-color:#A3322A;color:#fff}
 #seam{position:absolute;left:0;right:0;height:3px;margin-top:-1.5px;background:#D7A64A;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
-.invert #pages img,.invert .half img{filter:invert(1) hue-rotate(180deg)}
+.invert .pg,.invert .half{filter:invert(1) hue-rotate(180deg)}
 
 .bar{position:absolute;left:0;right:0;z-index:3;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;
   background:rgba(20,24,38,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#F0F2F7;
@@ -160,6 +169,7 @@ input[type=range]{width:min(220px,40vw);accent-color:#D7A64A}
 
 <main id="library">
   <header class="masthead">
+    <button class="langbtn" id="langBtn" data-noi18n>English</button>
     <div class="staff"><h1>谱架</h1></div>
     <p class="lede">导入长长的曲谱，演奏时让它自己往下走；或者用半页翻，眼睛不用追着翻页跑。</p>
     <div class="actions">
@@ -191,6 +201,7 @@ input[type=range]{width:min(220px,40vw);accent-color:#D7A64A}
       <dt>翻页模式</dt><dd>点屏幕右侧翻到下一页，点左侧回上一页，也可以左右滑动；点中间显示按钮。</dd>
       <dt>半页翻</dt><dd>翻页时先把上半屏换成下一页的开头，你还在看当前页的下半部分；再翻一次，下半屏才换。中间的金色线是新旧两页的分界。</dd>
       <dt>拍照导入</dt><dd>点“拍照导入”拍第一页，拍完回到整理页，再点“再拍一页”接着拍，最后点“保存”。顺序拍错可以前移、后移，横着的照片可以旋转。扫描模式会自动裁边、拉正、去阴影，框得不准可以“调四角”。已有的曲谱可以点“加页”补拍。</dd>
+      <dt>标注</dt><dd>打开曲谱后点上方的“标注”，可以用笔（黑、红、蓝，粗细可调）、荧光笔和橡皮在谱上写，写错可以撤销。用 Apple Pencil 时，手指可以直接滚动；只用手指时，两指上下拖动来滚动。标注会跟着曲谱保存、同步和备份。</dd>
       <dt>蓝牙踏板</dt><dd>踏板设成方向键或翻页键模式即可。翻页模式下左右踏板是上一页、下一页；滚动模式下右踏板开始或暂停，左踏板往回退一点。踏板没反应时，先点一下谱面。</dd>
       <dt>保存</dt><dd>曲谱只存在这台设备的浏览器里，不会上传。浏览器清理网站数据时会一起删除，原文件请另外保留。</dd>
     </dl>
@@ -201,8 +212,8 @@ input[type=range]{width:min(220px,40vw);accent-color:#D7A64A}
   <div id="scrollView" class="view"><div id="pages"></div></div>
   <div id="pageView" class="view" hidden>
     <div id="stage">
-      <div class="half" id="topHalf"><img alt="上半屏"></div>
-      <div class="half" id="botHalf"><img alt="下半屏"></div>
+      <div class="half" id="topHalf"><img alt="上半屏"><svg class="ink" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"></svg></div>
+      <div class="half" id="botHalf"><img alt="下半屏"><svg class="ink" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"></svg></div>
       <div id="seam" hidden></div>
     </div>
   </div>
@@ -214,10 +225,23 @@ input[type=range]{width:min(220px,40vw);accent-color:#D7A64A}
       <button id="modeScroll" aria-pressed="true">滚动</button><button id="modePage" aria-pressed="false">翻页</button>
     </div>
     <button class="tb" id="halfBtn" aria-pressed="true">半页翻</button>
+    <button class="tb" id="markBtn" aria-pressed="false">标注</button>
     <button class="tb" id="invBtn" aria-pressed="false">反色</button>
     <button class="tb" id="fsBtn">全屏</button>
   </header>
   <footer id="bottombar" class="bar">
+    <div class="ctl" id="inkCtl" hidden>
+      <button class="tb" data-tool="pen" aria-pressed="true">笔</button>
+      <button class="swatch" data-color="#1a1a1a" style="background:#1a1a1a" aria-label="黑色" aria-pressed="true"></button>
+      <button class="swatch" data-color="#d0312d" style="background:#d0312d" aria-label="红色" aria-pressed="false"></button>
+      <button class="swatch" data-color="#1f5fd1" style="background:#1f5fd1" aria-label="蓝色" aria-pressed="false"></button>
+      <button class="tb" id="sizeBtn">细</button>
+      <button class="tb" data-tool="hl" aria-pressed="false">荧光笔</button>
+      <button class="tb" data-tool="erase" aria-pressed="false">橡皮</button>
+      <button class="tb" id="undoBtn">撤销</button>
+      <button class="tb" id="clearBtn">清除本页</button>
+      <button class="tb go" id="inkDone">完成</button>
+    </div>
     <div class="ctl" id="scrollCtl">
       <button class="tb" id="topBtn">回到开头</button>
       <button class="tb" id="slowBtn" aria-label="慢一点">慢</button>
@@ -271,6 +295,37 @@ input[type=range]{width:min(220px,40vw);accent-color:#D7A64A}
 (function(){
 'use strict';
 const $=s=>document.querySelector(s);
+
+/* ---------- language (中文 / English) ---------- */
+const EN={" {0} 份无法同步。": " {0} can't be synced.", " {0} 份等待同步。": " {0} waiting to sync.", " 全部已同步。": " Everything is synced.", "PDF 组件没有载入。请检查网络后刷新页面，或改用照片导入。": "The PDF reader didn't load. Check your internet connection and refresh, or import photos instead.", "PDF 组件没有载入，请检查网络后刷新页面。": "The PDF reader didn't load. Check your internet connection and refresh the page.", "{0} 分 {1} 秒": "{0} min {1} s", "{0} 分钟": "{0} min", "{0} 秒": "{0} s", "{0} 页，每页 {1} 秒，{2}导入{3}": "{0} pages, {1} s per page, imported {2}{3}", "“{0}”无法显示": "“{0}” can't be displayed", "上半第 {0} 页，下半第 {1} 页": "Top: page {0}, bottom: page {1}", "云同步中断了。重新打开这个页面会再连接；曲谱仍保存在本机。": "Cloud sync stopped. Reopen this page to reconnect; your scores are still saved on this device.", "云同步在这里不可用（需要登录 Claude 账号）。曲谱仍保存在本机，可以用备份文件转移。": "Cloud sync isn't available here (you need to be signed in to Claude). Your scores are saved on this device; use a backup file to move them.", "云同步已开启：云端有 {0} 份曲谱。": "Cloud sync is on: {0} scores in the cloud.", "云端找不到这份曲谱的文件": "The files for this score aren't in the cloud", "云端没删成功，请稍后再删一次。": "It wasn't deleted from the cloud. Please try deleting again later.", "云端空间已满，无法同步": "cloud storage is full, can't sync", "从云端下载失败：": "Download from the cloud failed: ", "从所有设备删除？": "Delete from all devices?", "保存": "Save", "保存失败，请再试一次。": "Couldn't save. Please try again.", "保存（{0} 页）": "Save ({0} pages)", "全曲约 {0}": "Whole piece about {0}", "再拍一页": "Take next page", "删除": "Delete", "前移": "Earlier", "加页": "Add pages", "取消": "Cancel", "同步时网络出了问题，稍后会再试。": "The connection dropped while syncing. It will try again shortly.", "后移": "Later", "四个角的位置不对，请重新调整。": "The corners don't form a page. Please adjust them again.", "处理失败": "Couldn't process it", "备份文件已保存": "Backup file saved", "备份文件读不出来，可能没有完整传过来。请重新传一次。": "The backup file can't be read. It may not have transferred completely; please copy it again.", "备份文件读取失败。": "Couldn't read the backup file.", "备份没有保存成功，请再试一次。": "The backup wasn't saved. Please try again.", "导入失败，请换一个文件再试。": "Import failed. Please try a different file.", "已保存“{0}”，共 {1} 页": "Saved “{0}”, {1} pages", "已删除“{0}”": "Deleted “{0}”", "已导入“{0}”，共 {1} 页": "Imported “{0}”, {1} pages", "已开启半页翻": "Half-page turns on", "已恢复 {0} 份曲谱": "Restored {0} scores", "已改为整页翻": "Full-page turns on", "已经到结尾": "Reached the end", "已经是最后一页": "This is the last page", "已经是第一页": "This is the first page", "已给“{0}”加了 {1} 页": "Added {1} pages to “{0}”", "开始": "Start", "扫描": "Scan", "扫描模式：关": "Scan mode: off", "扫描模式：开": "Scan mode: on", "找不到原来的曲谱，请重新导入。": "The original score can't be found. Please import it again.", "找不到这份曲谱的数据，请重新导入。": "This score's data can't be found. Please import it again.", "拍照导入": "Take photos", "拍照曲谱": "Photo score", "拍照曲谱 {0}月{1}日": "Photo score {1}/{0}", "拍第一页": "Take first page", "接下来拍的照片会自动裁边、拉正、变成清楚的黑白谱": "New photos will be cropped, straightened and turned into clean black-and-white pages", "接下来拍的照片保持原样": "New photos will be kept as they are", "放弃这 {0} 页？": "Discard these {0} pages?", "文件格式无法同步": "this file type can't sync", "文件超过 20MB，无法同步": "file is over 20 MB, can't sync", "旋转": "Rotate", "暂停": "Pause", "暂时连不上云端，曲谱先保存在本机，连上后会自动同步。": "Can't reach the cloud right now. Scores are saved on this device and will sync once connected.", "曲谱名称": "Score name", "未命名": "Untitled", "框得太小了，请把四个角拉开一些。": "The frame is too small. Drag the corners further apart.", "正在上传“{0}”（{1} / {2}）…": "Uploading “{0}” ({1} / {2})…", "正在从云端下载（{0} / {1}）…": "Downloading from the cloud ({0} / {1})…", "正在保存…": "Saving…", "正在同步…": "Syncing…", "正在处理…": "Processing…", "正在处理照片…": "Processing photo…", "正在处理第 {0} / {1} 张…": "Processing photo {0} / {1}…", "正在导入…": "Importing…", "正在打包备份…": "Packing the backup…", "正在扫描…": "Scanning…", "正在旋转…": "Rotating…", "正在识别谱纸…": "Finding the page edges…", "正在读取备份…": "Reading the backup…", "正在载入曲谱…": "Loading score…", "正在载入第 {0} / {1} 页…": "Loading page {0} / {1}…", "正在连接云同步…": "Connecting to cloud sync…", "每页 {0} 秒": "{0} s per page", "没找到清楚的纸边，请手动拖动四个角。": "No clear page edge found. Drag the four corners yourself.", "没有可以撤销的了": "Nothing to undo", "没有可用的文件。请选择 PDF 或图片。": "No usable files. Choose a PDF or images.", "清除本页": "Clear page", "清除第 {0} 页？": "Clear page {0}?", "照片处理失败": "Couldn't process the photo", "照片处理失败，请再试一次。": "Couldn't process the photo. Please try again.", "照片无法读取，请换一张再试。": "This photo can't be read. Please try another one.", "用原图": "Use original", "用手指或 Apple Pencil 在谱上写。两指上下拖动可以滚动；用 Apple Pencil 时，一指就能滚动。": "Write on the score with a finger or Apple Pencil. Drag with two fingers to scroll; with Apple Pencil, one finger scrolls.", "确定删除？": "Delete for sure?", "第 {0} / {1} 页": "Page {0} / {1}", "第 {0} 页": "Page {0}", "第 {0} 页没有标注": "Page {0} has no markup", "第 {0} 页的标注太多，无法同步。": "Page {0} has too much markup to sync.", "粗": "Thick", "细": "Thin", "给“{0}”加页": "Add pages to “{0}”", "请检查网络": "check your connection", "调四角": "Adjust corners", "谱架备份-{0}.json": "MusicStand-backup-{0}.json", "载入失败：": "Loading failed: ", "还没有照片。点下面的“拍第一页”开始。": "No photos yet. Tap “Take first page” below to start.", "这不是谱架的备份文件。": "This isn't a Music Stand backup file.", "这个 App 不能保存文件，请在浏览器里打开这个页面再备份。": "This app can't save files. Open this page in a browser to back up.", "这个浏览器无法保存曲谱，关闭页面后需要重新导入。": "This browser can't save scores; you'll need to import them again after closing the page.", "这个账号不能上传文件": "this account can't upload files", "这台设备上还没有曲谱可以备份。": "There are no scores on this device to back up yet.", "这张没扫描成功，先保留原图。": "Scanning didn't work on this one, so the original photo was kept.", "这是曲谱文件，不是备份。请用上面的“导入曲谱”。": "This is a score, not a backup. Use “Import score” at the top.", "这是独立版，没有云同步，曲谱保存在这台设备上。要搬曲谱：在原来的设备点“下载备份文件”，再到这里点“从备份恢复”。": "This is the standalone version: no cloud sync, scores are saved on this device. To move scores, tap “Download backup file” on the other device, then “Restore from backup” here.", "这里不能全屏。在 Safari 里直接打开这个页面就可以。": "Full screen isn't available here. Open this page directly in Safari.", "重命名": "Rename", "（原图）": " (original)", "（已扫描）": " (scanned)", "，{0} 份本机已有，跳过": ", {0} already on this device were skipped", "，在云端，打开时下载": ", in the cloud, downloads when opened", "，已同步": ", synced", "，等待同步": ", waiting to sync", "‹ 上一页": "‹ Previous", "‹ 谱架": "‹ Library", "上半屏": "Top half", "下一页 ›": "Next ›", "下半屏": "Bottom half", "下载备份文件": "Download backup file", "云同步用的是你的 Claude 账号：在 iPad、手机或电脑上打开这个页面的同一个链接，曲谱会自动出现，速度设置也会跟着走。另一台设备上的曲谱会先显示“在云端”，第一次打开时才下载。备份文件可以存到“文件”或 iCloud 云盘，换设备或清理浏览器时用来恢复。": "Cloud sync uses your Claude account: open the same link on an iPad, phone or computer and your scores appear, with their speed settings. Scores from another device show as “in the cloud” and download the first time you open them. Keep backup files in Files or iCloud Drive to restore when you change devices or clear the browser.", "从备份恢复": "Restore from backup", "从相册添加": "Add from Photos", "全屏": "Full screen", "半页翻": "Half-page", "反色": "Invert", "同步与备份": "Sync and backup", "回到开头": "Back to start", "完成": "Done", "导入支持 PDF 和照片。拍照导入可以一页接一页拍，拍完再排顺序。": "Import PDFs or photos. With Take photos you can shoot page after page and reorder them afterwards.", "导入曲谱": "Import score", "导入长长的曲谱，演奏时让它自己往下走；或者用半页翻，眼睛不用追着翻页跑。": "Import a long score and let it scroll by itself while you play, or use half-page turns so your eyes never have to chase the page.", "快": "Faster", "快一点": "Faster", "怎么用": "How to use it", "慢": "Slower", "慢一点": "Slower", "我的曲谱": "My scores", "拖动四个圆点，对准谱纸的四个角": "Drag the four dots onto the corners of the page", "按演奏顺序一页一页拍。每拍完一页会回到这里，再点“再拍一页”继续。开启扫描模式时，会自动找到纸边、裁掉桌面、拉正，并去掉阴影变成清楚的黑白谱；没框准可以点“调四角”。谱纸放在颜色较深的桌面上，识别最准。": "Photograph the pages in playing order. After each shot you come back here; tap “Take next page” to continue. With scan mode on, the page edges are found, the table is cropped away, the page is straightened and shadows are removed for a clean black-and-white page; if the frame is off, tap “Adjust corners”. A darker table under the paper gives the best results.", "撤销": "Undo", "曲谱只存在这台设备的浏览器里，不会上传。浏览器清理网站数据时会一起删除，原文件请另外保留。": "Scores stay in this device's browser and aren't uploaded. Clearing website data deletes them too, so keep your original files.", "标注": "Markup", "橡皮": "Eraser", "正在检查云同步…": "Checking cloud sync…", "滚动": "Scroll", "滚动模式": "Scroll mode", "滚动速度，往右更快": "Scroll speed, faster to the right", "点“拍照导入”拍第一页，拍完回到整理页，再点“再拍一页”接着拍，最后点“保存”。顺序拍错可以前移、后移，横着的照片可以旋转。扫描模式会自动裁边、拉正、去阴影，框得不准可以“调四角”。已有的曲谱可以点“加页”补拍。": "Tap “Take photos” for the first page, come back to the review screen, tap “Take next page” to continue, then “Save”. Fix the order with Earlier and Later, and rotate sideways photos. Scan mode crops, straightens and removes shadows; if the frame is off, use “Adjust corners”. Use “Add pages” to add to an existing score.", "点屏幕右侧翻到下一页，点左侧回上一页，也可以左右滑动；点中间显示按钮。": "Tap the right side for the next page and the left side to go back, or swipe; tap the middle to show the buttons.", "用整张": "Use whole photo", "立即同步": "Sync now", "笔": "Pen", "红色": "Red", "翻页": "Pages", "翻页时先把上半屏换成下一页的开头，你还在看当前页的下半部分；再翻一次，下半屏才换。中间的金色线是新旧两页的分界。": "A turn first replaces the top half with the start of the next page while you finish the bottom of the current one; the next turn replaces the bottom half. The gold line marks where the old and new pages meet.", "翻页模式": "Page mode", "荧光笔": "Highlighter", "蓝牙踏板": "Bluetooth pedal", "蓝色": "Blue", "黑色": "Black", "要裁切的照片": "Photo to crop", "设好“每页几秒”，点“开始”，倒数 3 秒后谱面匀速往上走。演奏中点一下谱面就暂停；手指拖动可以随时调整位置，松手后接着滚。": "Set the seconds per page and tap Start; after a 3-second countdown the score scrolls at a steady pace. Tap the score to pause; drag with a finger to adjust the position, and it carries on when you let go.", "谱架": "Music Stand", "谱架还是空的。点“导入曲谱”，从“文件”或“照片”里选一份谱。": "Your stand is empty. Tap “Import score” and choose a score from Files or Photos.", "踏板设成方向键或翻页键模式即可。翻页模式下左右踏板是上一页、下一页；滚动模式下右踏板开始或暂停，左踏板往回退一点。踏板没反应时，先点一下谱面。": "Set the pedal to arrow-key or page-key mode. In page mode the pedals go to the previous and next page; in scroll mode the right pedal starts or pauses and the left pedal steps back a little. If the pedal does nothing, tap the score once first.", "重新识别": "Detect again", "阅读方式": "Reading mode", "标注说明": "Markup", "打开曲谱后点上方的“标注”，可以用笔（黑、红、蓝，粗细可调）、荧光笔和橡皮在谱上写，写错可以撤销。用 Apple Pencil 时，手指可以直接滚动；只用手指时，两指上下拖动来滚动。标注会跟着曲谱保存、同步和备份。": "Open a score and tap “Markup” at the top to write on it with a pen (black, red or blue, thin or thick), a highlighter and an eraser; Undo fixes mistakes. With Apple Pencil, your finger scrolls; with fingers only, drag with two fingers to scroll. Markup is saved, synced and backed up with the score."};
+let lang='zh'; try{ const v=localStorage.getItem('puja-lang'); if(v==='en'||v==='zh') lang=v; }catch(e){}
+function T(k,...a){
+  T.last=[k,...a];
+  const s=(lang==='en'&&EN[k])||k;
+  return a.length?s.replace(/\{(\d+)\}/g,(m,i)=>a[i]!==undefined?String(a[i]):m):s;
+}
+const i18nNodes=[], i18nAttrs=[];
+(function(){
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); let n;
+  while((n=w.nextNode())){
+    const el=n.parentElement; if(!el||el.closest('script,style,[data-noi18n]')) continue;
+    const v=n.nodeValue; if(!/[\u4e00-\u9fff]/.test(v)) continue;
+    const m=v.match(/^(\s*)([\s\S]*?)(\s*)$/); i18nNodes.push([n,m[1],m[2],m[3]]);
+  }
+  document.querySelectorAll('[alt],[aria-label],[placeholder],[title]').forEach(el=>{
+    for(const at of ['alt','aria-label','placeholder','title']){ const v=el.getAttribute(at); if(v&&/[\u4e00-\u9fff]/.test(v)) i18nAttrs.push([el,at,v]); }
+  });
+})();
+const langBtn=$('#langBtn');
+function applyLang(){
+  document.documentElement.lang=lang==='en'?'en':'zh-CN';
+  document.title=T('谱架');
+  for(const [n,a,k,b] of i18nNodes) n.nodeValue=a+T(k)+b;
+  for(const [el,at,k] of i18nAttrs) el.setAttribute(at,T(k));
+  langBtn.textContent=lang==='en'?'中文':'English';
+  langBtn.setAttribute('aria-label',lang==='en'?'切换到中文':'Switch to English');
+}
+applyLang();
 const list=$('#list'), emptyEl=$('#empty'), fileInput=$('#file'), library=$('#library');
 const reader=$('#reader'), scrollView=$('#scrollView'), pagesEl=$('#pages'), pageView=$('#pageView'), stage=$('#stage');
 const topHalf=$('#topHalf'), botHalf=$('#botHalf'), seam=$('#seam');
@@ -312,10 +367,11 @@ const memMeta=new Map(), memData=new Map();
 function openDB(){
   if(!dbPromise) dbPromise=new Promise(res=>{
     try{
-      const r=indexedDB.open('puja-sheet-music',1);
+      const r=indexedDB.open('puja-sheet-music',2);
       r.onupgradeneeded=()=>{ const db=r.result;
         if(!db.objectStoreNames.contains('meta')) db.createObjectStore('meta',{keyPath:'id'});
-        if(!db.objectStoreNames.contains('data')) db.createObjectStore('data',{keyPath:'id'}); };
+        if(!db.objectStoreNames.contains('data')) db.createObjectStore('data',{keyPath:'id'});
+        if(!db.objectStoreNames.contains('marks')) db.createObjectStore('marks',{keyPath:'id'}); };
       r.onsuccess=()=>res(r.result); r.onerror=()=>res(null); r.onblocked=()=>res(null);
     }catch(e){ res(null); }
   });
@@ -334,7 +390,7 @@ async function idb(name,mode,fn){
 async function store(name,mode,fn,fallback){
   if(!noDB){
     try{ return await idb(name,mode,fn); }
-    catch(e){ noDB=true; if(!warned){ warned=true; toast('这个浏览器无法保存曲谱，关闭页面后需要重新导入。'); } }
+    catch(e){ noDB=true; if(!warned){ warned=true; toast(T('这个浏览器无法保存曲谱，关闭页面后需要重新导入。')); } }
   }
   return fallback();
 }
@@ -343,10 +399,14 @@ const getMeta=id=>store('meta','readonly',s=>s.get(id),()=>memMeta.get(id));
 const getData=id=>store('data','readonly',s=>s.get(id),()=>memData.get(id));
 const putMeta=m=>{ memMeta.set(m.id,m); return store('meta','readwrite',s=>s.put(m),()=>{}); };
 const putData=d=>store('data','readwrite',s=>s.put(d),()=>{ memData.set(d.id,d); });
+const memMarks=new Map();
+const getMarksRec=id=>store('marks','readonly',s=>s.get(id),()=>memMarks.get(id));
+const putMarksRec=r=>{ memMarks.set(r.id,r); return store('marks','readwrite',s=>s.put(r),()=>{}); };
 async function delScore(id){
   memMeta.delete(id); memData.delete(id);
   await store('meta','readwrite',s=>s.delete(id),()=>{});
   await store('data','readwrite',s=>s.delete(id),()=>{});
+  memMarks.delete(id); await store('marks','readwrite',s=>s.delete(id),()=>{});
 }
 
 /* ---------- library ---------- */
@@ -355,7 +415,7 @@ async function renderList(){
   const ids=new Set(metas.map(m=>m.id));
   const items=metas.slice();
   for(const [id,c] of cloudDocs){
-    if(c && !c.deleted && !ids.has(id)) items.push({id,name:c.name||'未命名',pages:c.pages||0,secs:c.secs||40,created:c.created||0,updated:c.updated||0,cloudOnly:true});
+    if(c && !c.deleted && !ids.has(id)) items.push({id,name:c.name||T('未命名'),pages:c.pages||0,secs:c.secs||40,created:c.created||0,updated:c.updated||0,cloudOnly:true});
   }
   items.sort((a,b)=>(b.opened||b.created)-(a.opened||a.created));
   list.innerHTML='';
@@ -363,20 +423,20 @@ async function renderList(){
   for(const m of items){
     const row=document.createElement('article'); row.className='row';
     row.innerHTML='<button class="open"><span class="name"></span><span class="meta"></span></button>'+
-      '<button class="ghost add">加页</button><button class="ghost ren">重命名</button><button class="ghost del">删除</button>';
+      ('<button class="ghost add">'+T('加页')+'</button><button class="ghost ren">'+T('重命名')+'</button><button class="ghost del">'+T('删除')+'</button>');
     const open=row.querySelector('.open'), ren=row.querySelector('.ren'), del=row.querySelector('.del'), add=row.querySelector('.add');
     row.querySelector('.name').textContent=m.name;
-    const d=new Date(m.created).toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'});
+    const d=new Date(m.created).toLocaleDateString(lang==='en'?'en-AU':'zh-CN',{year:'numeric',month:'long',day:'numeric'});
     let state='';
-    if(m.cloudOnly) state='，在云端，打开时下载';
+    if(m.cloudOnly) state=T('，在云端，打开时下载');
     else if(m.syncErr) state='，'+m.syncErr;
-    else if(cloud) state=m.synced&&!m.dirty?'，已同步':'，等待同步';
-    row.querySelector('.meta').textContent=`${m.pages} 页，每页 ${m.secs} 秒，${d}导入${state}`;
+    else if(cloud) state=m.synced&&!m.dirty?T('，已同步'):T('，等待同步');
+    row.querySelector('.meta').textContent=T('{0} 页，每页 {1} 秒，{2}导入{3}',m.pages,m.secs,d,state);
     open.onclick=()=>openScore(m.id);
     if(m.cloudOnly){ add.hidden=true; ren.hidden=true; }
     add.onclick=()=>openDraft(m);
     ren.onclick=()=>{
-      const inp=document.createElement('input'); inp.value=m.name; inp.setAttribute('aria-label','曲谱名称');
+      const inp=document.createElement('input'); inp.value=m.name; inp.setAttribute('aria-label',T('曲谱名称'));
       open.hidden=true; row.insertBefore(inp,open); inp.focus(); inp.select();
       let done=false;
       const finish=async save=>{ if(done) return; done=true; const v=inp.value.trim();
@@ -386,11 +446,11 @@ async function renderList(){
     };
     del.onclick=async()=>{
       if(!del.classList.contains('confirm')){
-        del.classList.add('confirm'); del.textContent=cloud?'从所有设备删除？':'确定删除？';
-        setTimeout(()=>{ if(del.isConnected){ del.classList.remove('confirm'); del.textContent='删除'; } },3000);
+        del.classList.add('confirm'); del.textContent=cloud?T('从所有设备删除？'):T('确定删除？');
+        setTimeout(()=>{ if(del.isConnected){ del.classList.remove('confirm'); del.textContent=T('删除'); } },3000);
         return;
       }
-      await deleteEverywhere(m); toast(`已删除“${m.name}”`); renderList();
+      await deleteEverywhere(m); toast(T('已删除“{0}”',m.name)); renderList();
     };
     list.appendChild(row);
   }
@@ -412,13 +472,13 @@ async function importFiles(files){
   const backup=files.find(f=>/\.json$/i.test(f.name)||f.type==='application/json');
   if(backup){ restoreBackup(backup); return; }
   files.sort((a,b)=>a.name.localeCompare(b.name,'zh',{numeric:true}));
-  busy('正在导入…');
+  busy(T('正在导入…'));
   try{
     const parts=[]; let pages=0;
     for(const f of files){
       const mime=mimeOf(f);
       if(mime==='application/pdf'){
-        if(!PDFJS) throw new Error('PDF 组件没有载入。请检查网络后刷新页面，或改用照片导入。');
+        if(!PDFJS) throw new Error(T('PDF 组件没有载入。请检查网络后刷新页面，或改用照片导入。'));
         const buf=await f.arrayBuffer();
         const doc=await PDFJS.getDocument({data:new Uint8Array(buf.slice(0))}).promise;
         pages+=doc.numPages; doc.destroy();
@@ -427,10 +487,10 @@ async function importFiles(files){
         const img=await shrinkImage(f); parts.push({mime:img.mime,name:f.name,buf:img.buf}); pages+=1;
       }
     }
-    if(!parts.length) throw new Error('没有可用的文件。请选择 PDF 或图片。');
+    if(!parts.length) throw new Error(T('没有可用的文件。请选择 PDF 或图片。'));
     const meta=await createScore(files[0].name.replace(/\.[^.]+$/,''),parts,pages);
-    toast(`已导入“${meta.name}”，共 ${pages} 页`);
-  }catch(e){ toast(e && e.message ? e.message : '导入失败，请换一个文件再试。'); }
+    toast(T('已导入“{0}”，共 {1} 页',meta.name,pages));
+  }catch(e){ toast(e && e.message ? e.message : T('导入失败，请换一个文件再试。')); }
   finally{ busy(false); }
 }
 
@@ -440,8 +500,8 @@ async function createScore(name,parts,pages){
   await putData({id,parts}); await putMeta(meta); await renderList(); scheduleSync();
   return meta;
 }
-function loadImg(url){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(new Error('照片无法读取，请换一张再试。')); i.src=url; }); }
-async function canvasToPart(c){ const blob=await toBlob(c); c.width=0; c.height=0; if(!blob) throw new Error('照片处理失败，请再试一次。'); return {buf:await blob.arrayBuffer(),mime:'image/jpeg'}; }
+function loadImg(url){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(new Error(T('照片无法读取，请换一张再试。'))); i.src=url; }); }
+async function canvasToPart(c){ const blob=await toBlob(c); c.width=0; c.height=0; if(!blob) throw new Error(T('照片处理失败，请再试一次。')); return {buf:await blob.arrayBuffer(),mime:'image/jpeg'}; }
 /* photos are scaled to 2400px on the long side so long scores don't run the iPad out of memory */
 async function shrinkImage(file){
   const url=await objUrl(file);
@@ -458,18 +518,18 @@ const draftEl=$('#draft'), thumbsEl=$('#thumbs'), draftName=$('#draftName'), dra
 const camInput=$('#cam'), addPhotos=$('#addPhotos'), shootBtn=$('#shootBtn'), draftSave=$('#draftSave'), draftCancel=$('#draftCancel'), scanBtn=$('#scanBtn');
 let draft=[], draftTarget=null;
 let scanOn=true; try{ scanOn=localStorage.getItem('puja-scan')!=='off'; }catch(e){}
-function setScanUI(){ scanBtn.setAttribute('aria-pressed',String(scanOn)); scanBtn.textContent=scanOn?'扫描模式：开':'扫描模式：关'; }
+function setScanUI(){ scanBtn.setAttribute('aria-pressed',String(scanOn)); scanBtn.textContent=scanOn?T('扫描模式：开'):T('扫描模式：关'); }
 scanBtn.onclick=()=>{
   scanOn=!scanOn; try{ localStorage.setItem('puja-scan',scanOn?'on':'off'); }catch(e){}
-  setScanUI(); toast(scanOn?'接下来拍的照片会自动裁边、拉正、变成清楚的黑白谱':'接下来拍的照片保持原样');
+  setScanUI(); toast(scanOn?T('接下来拍的照片会自动裁边、拉正、变成清楚的黑白谱'):T('接下来拍的照片保持原样'));
 };
 function clearDraft(){ draft.forEach(it=>{ if(it.url) URL.revokeObjectURL(it.url); }); draft=[]; }
 function openDraft(target){
   clearDraft(); draftTarget=target||null;
-  draftTitle.textContent=draftTarget?`给“${draftTarget.name}”加页`:'拍照导入';
+  draftTitle.textContent=draftTarget?T('给“{0}”加页',draftTarget.name):T('拍照导入');
   draftName.hidden=!!draftTarget;
-  const d=new Date(); draftName.value=`拍照曲谱 ${d.getMonth()+1}月${d.getDate()}日`;
-  draftCancel.textContent='取消'; draftCancel.classList.remove('confirm');
+  const d=new Date(); draftName.value=T('拍照曲谱 {0}月{1}日',d.getMonth()+1,d.getDate());
+  draftCancel.textContent=T('取消'); draftCancel.classList.remove('confirm');
   setScanUI(); draftEl.hidden=false; draftEl.scrollTop=0; renderThumbs();
 }
 function closeDraft(){ clearDraft(); draftEl.hidden=true; draftTarget=null; }
@@ -506,7 +566,7 @@ function solve8(A,b){
   const n=8; for(let i=0;i<n;i++) A[i].push(b[i]);
   for(let c=0;c<n;c++){
     let p=c; for(let r=c+1;r<n;r++) if(Math.abs(A[r][c])>Math.abs(A[p][c])) p=r;
-    [A[c],A[p]]=[A[p],A[c]]; const pv=A[c][c]; if(Math.abs(pv)<1e-12) throw new Error('四个角的位置不对，请重新调整。');
+    [A[c],A[p]]=[A[p],A[c]]; const pv=A[c][c]; if(Math.abs(pv)<1e-12) throw new Error(T('四个角的位置不对，请重新调整。'));
     for(let k=c;k<=n;k++) A[c][k]/=pv;
     for(let r=0;r<n;r++){ if(r===c) continue; const f=A[r][c]; if(f) for(let k=c;k<=n;k++) A[r][k]-=f*A[c][k]; }
   }
@@ -600,7 +660,7 @@ async function processItem(it){
   let out;
   if(it.scan){
     try{ if(it.corners===undefined) it.corners=await detectCorners(it.src); out=await scanImage(it.src,it.corners); }
-    catch(e){ toast('这张没扫描成功，先保留原图。'); it.scan=false; }
+    catch(e){ toast(T('这张没扫描成功，先保留原图。')); it.scan=false; }
   }
   if(!out) out={buf:it.src.buf,mime:it.src.mime};
   if(it.url) URL.revokeObjectURL(it.url);
@@ -609,21 +669,21 @@ async function processItem(it){
 
 function renderThumbs(){
   thumbsEl.innerHTML='';
-  if(!draft.length){ const e=document.createElement('p'); e.className='dempty'; e.textContent='还没有照片。点下面的“拍第一页”开始。'; thumbsEl.appendChild(e); }
+  if(!draft.length){ const e=document.createElement('p'); e.className='dempty'; e.textContent=T('还没有照片。点下面的“拍第一页”开始。'); thumbsEl.appendChild(e); }
   draft.forEach((it,i)=>{
     const f=document.createElement('figure'); f.className='thumb';
-    f.innerHTML='<img alt=""><figcaption><b></b><button class="ghost" data-a="up">前移</button><button class="ghost" data-a="down">后移</button>'+
-      '<button class="ghost" data-a="rot">旋转</button><button class="ghost" data-a="crop">调四角</button><button class="ghost" data-a="mode"></button><button class="ghost" data-a="del">删除</button></figcaption>';
-    const im=f.querySelector('img'); im.src=it.url; im.alt=`第 ${i+1} 页`;
-    f.querySelector('b').textContent=`第 ${i+1} 页`+(it.scan?'（已扫描）':'（原图）');
+    f.innerHTML=('<img alt=""><figcaption><b></b><button class="ghost" data-a="up">'+T('前移')+'</button><button class="ghost" data-a="down">'+T('后移')+'</button>')+
+      ('<button class="ghost" data-a="rot">'+T('旋转')+'</button><button class="ghost" data-a="crop">'+T('调四角')+'</button><button class="ghost" data-a="mode"></button><button class="ghost" data-a="del">'+T('删除')+'</button></figcaption>');
+    const im=f.querySelector('img'); im.src=it.url; im.alt=T('第 {0} 页',i+1);
+    f.querySelector('b').textContent=T('第 {0} 页',i+1)+(it.scan?T('（已扫描）'):T('（原图）'));
     f.querySelector('[data-a="up"]').disabled=i===0;
     f.querySelector('[data-a="down"]').disabled=i===draft.length-1;
-    f.querySelector('[data-a="mode"]').textContent=it.scan?'用原图':'扫描';
+    f.querySelector('[data-a="mode"]').textContent=it.scan?T('用原图'):T('扫描');
     f.querySelector('figcaption').onclick=e=>{ const b=e.target.closest('button'); if(b && !b.disabled) thumbAction(i,b.dataset.a); };
     thumbsEl.appendChild(f);
   });
-  shootBtn.textContent=draft.length?'再拍一页':'拍第一页';
-  draftSave.textContent=draft.length?`保存（${draft.length} 页）`:'保存';
+  shootBtn.textContent=draft.length?T('再拍一页'):T('拍第一页');
+  draftSave.textContent=draft.length?T('保存（{0} 页）',draft.length):T('保存');
   draftSave.disabled=!draft.length;
 }
 async function thumbAction(i,a){
@@ -633,12 +693,12 @@ async function thumbAction(i,a){
   else if(a==='del'){ if(it.url) URL.revokeObjectURL(it.url); draft.splice(i,1); }
   else if(a==='crop'){ openCropper(it); return; }
   else{
-    busy(a==='rot'?'正在旋转…':'正在处理…');
+    busy(a==='rot'?T('正在旋转…'):T('正在处理…'));
     try{
       if(a==='rot'){ it.src=await rotateSrc(it.src); it.corners=undefined; }
       else it.scan=!it.scan;
       await processItem(it);
-    }catch(e){ toast(e.message||'处理失败'); }
+    }catch(e){ toast(e.message||T('处理失败')); }
     finally{ busy(false); }
   }
   renderThumbs();
@@ -646,12 +706,12 @@ async function thumbAction(i,a){
 async function addDraftFiles(files){
   try{
     for(let k=0;k<files.length;k++){
-      busy(files.length>1?`正在处理第 ${k+1} / ${files.length} 张…`:(scanOn?'正在扫描…':'正在处理照片…'));
+      busy(files.length>1?T('正在处理第 {0} / {1} 张…',k+1,files.length):(scanOn?T('正在扫描…'):T('正在处理照片…')));
       const f=files[k]; const src=await shrinkImage(f);
       const it={name:f.name||'photo.jpg',src,scan:scanOn,corners:undefined};
       await processItem(it); draft.push(it);
     }
-  }catch(e){ toast(e.message||'照片处理失败'); }
+  }catch(e){ toast(e.message||T('照片处理失败')); }
   finally{ busy(false); renderThumbs(); requestAnimationFrame(()=>{ draftEl.scrollTop=draftEl.scrollHeight; }); }
 }
 camInput.addEventListener('change',()=>{ const fs=[...camInput.files]; camInput.value=''; if(fs.length) addDraftFiles(fs); });
@@ -662,30 +722,30 @@ addPhotos.addEventListener('change',()=>{ const fs=[...addPhotos.files]; addPhot
 $('#camBtn').addEventListener('click',()=>{ if(draftEl.hidden) openDraft(null); });
 draftCancel.onclick=()=>{
   if(draft.length && !draftCancel.classList.contains('confirm')){
-    draftCancel.classList.add('confirm'); draftCancel.textContent=`放弃这 ${draft.length} 页？`;
-    setTimeout(()=>{ draftCancel.classList.remove('confirm'); draftCancel.textContent='取消'; },3000);
+    draftCancel.classList.add('confirm'); draftCancel.textContent=T('放弃这 {0} 页？',draft.length);
+    setTimeout(()=>{ draftCancel.classList.remove('confirm'); draftCancel.textContent=T('取消'); },3000);
     return;
   }
   closeDraft();
 };
 draftSave.onclick=async()=>{
   if(!draft.length) return;
-  busy('正在保存…');
+  busy(T('正在保存…'));
   try{
     const parts=draft.map(it=>({mime:it.out.mime,name:it.name,buf:it.out.buf}));
     if(draftTarget){
       const meta=await getMeta(draftTarget.id), data=await getData(draftTarget.id);
-      if(!meta||!data) throw new Error('找不到原来的曲谱，请重新导入。');
+      if(!meta||!data) throw new Error(T('找不到原来的曲谱，请重新导入。'));
       data.parts=data.parts.concat(parts); meta.pages+=parts.length;
       await putData(data); await markDirty(meta);
-      toast(`已给“${meta.name}”加了 ${parts.length} 页`);
+      toast(T('已给“{0}”加了 {1} 页',meta.name,parts.length));
     }else{
-      const name=draftName.value.trim()||'拍照曲谱';
+      const name=draftName.value.trim()||T('拍照曲谱');
       await createScore(name,parts,parts.length);
-      toast(`已保存“${name}”，共 ${parts.length} 页`);
+      toast(T('已保存“{0}”，共 {1} 页',name,parts.length));
     }
     closeDraft(); renderList();
-  }catch(e){ toast(e.message||'保存失败，请再试一次。'); }
+  }catch(e){ toast(e.message||T('保存失败，请再试一次。')); }
   finally{ busy(false); }
 };
 
@@ -723,14 +783,14 @@ handles.forEach((h,i)=>{
   h.addEventListener('pointerup',end); h.addEventListener('pointercancel',end);
 });
 $('#cFull').onclick=()=>{ cropPts=fullCorners(cropItem.src); drawCrop(); };
-$('#cAuto').onclick=async()=>{ busy('正在识别谱纸…'); const p=await detectCorners(cropItem.src); busy(false);
-  if(!p) toast('没找到清楚的纸边，请手动拖动四个角。'); cropPts=p||fullCorners(cropItem.src); drawCrop(); };
+$('#cAuto').onclick=async()=>{ busy(T('正在识别谱纸…')); const p=await detectCorners(cropItem.src); busy(false);
+  if(!p) toast(T('没找到清楚的纸边，请手动拖动四个角。')); cropPts=p||fullCorners(cropItem.src); drawCrop(); };
 $('#cCancel').onclick=closeCropper;
 $('#cDone').onclick=async()=>{
   const it=cropItem; if(!it) return;
-  if(quadArea(orderCorners(cropPts))<it.src.w*it.src.h*0.02){ toast('框得太小了，请把四个角拉开一些。'); return; }
+  if(quadArea(orderCorners(cropPts))<it.src.w*it.src.h*0.02){ toast(T('框得太小了，请把四个角拉开一些。')); return; }
   it.corners=orderCorners(cropPts); it.scan=true; closeCropper();
-  busy('正在扫描…'); try{ await processItem(it); } finally{ busy(false); renderThumbs(); }
+  busy(T('正在扫描…')); try{ await processItem(it); } finally{ busy(false); renderThumbs(); }
 };
 window.addEventListener('resize',()=>{ if(!cropper.hidden){ layoutCropper(); drawCrop(); } });
 
@@ -738,7 +798,8 @@ window.addEventListener('resize',()=>{ if(!cropper.hidden){ layoutCropper(); dra
 const ASSET_TYPES=['application/pdf','image/jpeg','image/png','image/webp','image/gif'];
 const syncStatus=$('#syncStatus'), syncNowBtn=$('#syncNow'), backupBtn=$('#backupBtn'), restoreFile=$('#restoreFile');
 let cloud=null, cloudDocs=new Map(), cloudReady=false, syncing=false, syncAgain=false, syncT=0, downloads=null;
-function setSync(t){ syncStatus.textContent=t; }
+let syncArgs=null;
+function setSync(t){ syncStatus.textContent=t; syncArgs=(T.last&&T(...T.last)===t)?T.last.slice():null; }
 function assetKey(parts){ return (parts||[]).map(p=>p.asset||'').join(','); }
 async function markDirty(m){ m.updated=Date.now(); m.dirty=true; await putMeta(m); scheduleSync(); }
 function scheduleSync(ms){ clearTimeout(syncT); syncT=setTimeout(pushLocal,ms==null?1500:ms); }
@@ -752,23 +813,23 @@ async function initCloud(){
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
       return Promise.resolve({status:'saved'}); }};
     backupBtn.hidden=false;
-    setSync('这是独立版，没有云同步，曲谱保存在这台设备上。要搬曲谱：在原来的设备点“下载备份文件”，再到这里点“从备份恢复”。');
+    setSync(T('这是独立版，没有云同步，曲谱保存在这台设备上。要搬曲谱：在原来的设备点“下载备份文件”，再到这里点“从备份恢复”。'));
     return;
   }
-  setSync('正在连接云同步…');
+  setSync(T('正在连接云同步…'));
   let db=null,user=null,assets=null;
   try{ [db,user,assets,downloads]=await Promise.all([C.use('db'),C.use('user'),C.use('assets'),C.use('downloads')]); }catch(e){}
   backupBtn.hidden=!downloads;
   const uid=user?await user.id():null;
-  if(!db||!uid){ setSync('云同步在这里不可用（需要登录 Claude 账号）。曲谱仍保存在本机，可以用备份文件转移。'); return; }
+  if(!db||!uid){ setSync(T('云同步在这里不可用（需要登录 Claude 账号）。曲谱仍保存在本机，可以用备份文件转移。')); return; }
   cloud={db,assets,col:db.collection('data/users/'+uid)};
-  const timer=setTimeout(()=>{ if(!cloudReady) setSync('暂时连不上云端，曲谱先保存在本机，连上后会自动同步。'); },10000);
+  const timer=setTimeout(()=>{ if(!cloudReady) setSync(T('暂时连不上云端，曲谱先保存在本机，连上后会自动同步。')); },10000);
   cloud.col.onSnapshot(snap=>{
     if(!snap.metadata.fromCache) clearTimeout(timer);
     cloudDocs=new Map(snap.docs.map(d=>[d.id,d.data()]));
     const first=!cloudReady; cloudReady=true;
     applyCloud().then(()=>{ if(first) scheduleSync(200); });
-  },err=>{ clearTimeout(timer); cloud=null; syncNowBtn.hidden=true; setSync('云同步中断了。重新打开这个页面会再连接；曲谱仍保存在本机。'); renderList(); });
+  },err=>{ clearTimeout(timer); cloud=null; syncNowBtn.hidden=true; setSync(T('云同步中断了。重新打开这个页面会再连接；曲谱仍保存在本机。')); renderList(); });
   syncNowBtn.hidden=false;
 }
 
@@ -792,10 +853,10 @@ async function updateSyncSummary(){
   const waiting=metas.filter(m=>!(m.synced&&!m.dirty)&&!m.syncErr).length;
   const errs=metas.filter(m=>m.syncErr).length;
   const total=[...cloudDocs.values()].filter(c=>c&&!c.deleted).length;
-  let t=`云同步已开启：云端有 ${total} 份曲谱。`;
-  if(waiting) t+=` ${waiting} 份等待同步。`;
-  if(errs) t+=` ${errs} 份无法同步。`;
-  if(!waiting&&!errs) t+=' 全部已同步。';
+  let t=T('云同步已开启：云端有 {0} 份曲谱。',total);
+  if(waiting) t+=T(' {0} 份等待同步。',waiting);
+  if(errs) t+=T(' {0} 份无法同步。',errs);
+  if(!waiting&&!errs) t+=T(' 全部已同步。');
   setSync(t);
 }
 
@@ -817,7 +878,7 @@ async function pushLocal(){
         for(let i=0;i<data.parts.length;i++){
           const p=data.parts[i]; if(p.asset) continue;
           if(!cloud.assets) throw {code:'no_assets'};
-          setSync(`正在上传“${m.name}”（${i+1} / ${data.parts.length}）…`);
+          setSync(T('正在上传“{0}”（{1} / {2}）…',m.name,i+1,data.parts.length));
           if(!ASSET_TYPES.includes(p.mime)){
             if(!p.mime.startsWith('image/')) throw {code:'unsupported_type'};
             const s=await shrinkImage(new Blob([p.buf],{type:p.mime})); p.buf=s.buf; p.mime=s.mime;
@@ -836,14 +897,15 @@ async function pushLocal(){
         await putMeta(m);
       }catch(e){
         const code=e&&e.code;
-        if(code==='too_large') m.syncErr='文件超过 20MB，无法同步';
-        else if(code==='quota_or_state'||code==='quota_exceeded') m.syncErr='云端空间已满，无法同步';
-        else if(code==='no_assets') m.syncErr='这个账号不能上传文件';
-        else if(code==='unsupported_type') m.syncErr='文件格式无法同步';
-        else { setSync('同步时网络出了问题，稍后会再试。'); scheduleSync(30000); break; }
+        if(code==='too_large') m.syncErr=T('文件超过 20MB，无法同步');
+        else if(code==='quota_or_state'||code==='quota_exceeded') m.syncErr=T('云端空间已满，无法同步');
+        else if(code==='no_assets') m.syncErr=T('这个账号不能上传文件');
+        else if(code==='unsupported_type') m.syncErr=T('文件格式无法同步');
+        else { setSync(T('同步时网络出了问题，稍后会再试。')); scheduleSync(30000); break; }
         await putMeta(m);
       }
     }
+    for(const m of metas){ if(!m.syncErr){ try{ await pushMarks(m.id); }catch(e){} } }
   }finally{
     syncing=false;
     await renderList(); updateSyncSummary();
@@ -854,9 +916,9 @@ async function pushLocal(){
 async function pullScore(id,c,old){
   const parts=[];
   for(let i=0;i<c.parts.length;i++){
-    busy(`正在从云端下载（${i+1} / ${c.parts.length}）…`);
+    busy(T('正在从云端下载（{0} / {1}）…',i+1,c.parts.length));
     const p=c.parts[i]; const r=await fetch('/_blob/'+p.asset);
-    if(!r.ok) throw new Error('云端找不到这份曲谱的文件');
+    if(!r.ok) throw new Error(T('云端找不到这份曲谱的文件'));
     parts.push({mime:p.mime,name:p.name,asset:p.asset,buf:await r.arrayBuffer()});
   }
   const meta=Object.assign({},old||{},{id,name:c.name,pages:c.pages,created:c.created,secs:c.secs||40,mode:c.mode||'scroll',
@@ -872,10 +934,10 @@ async function deleteEverywhere(m){
     try{
       await cloud.col.doc(m.id).set({deleted:true,updated:Date.now()});
       if(cloud.assets) for(const p of (c.parts||[])){ try{ await cloud.assets.delete(p.asset); }catch(e){} }
-    }catch(e){ toast('云端没删成功，请稍后再删一次。'); }
+    }catch(e){ toast(T('云端没删成功，请稍后再删一次。')); }
   }
 }
-syncNowBtn.onclick=()=>{ setSync('正在同步…'); pushLocal(); };
+syncNowBtn.onclick=()=>{ setSync(T('正在同步…')); pushLocal(); };
 
 /* ---------- backup file ---------- */
 function b64Of(buf){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]||''); r.onerror=()=>rej(r.error); r.readAsDataURL(new Blob([buf])); }); }
@@ -883,36 +945,37 @@ function bufOf(b64){ const s=atob(b64), u=new Uint8Array(s.length); for(let i=0;
 backupBtn.onclick=async()=>{
   if(!downloads) return;
   const metas=await listMeta();
-  if(!metas.length){ toast('这台设备上还没有曲谱可以备份。'); return; }
-  busy('正在打包备份…');
+  if(!metas.length){ toast(T('这台设备上还没有曲谱可以备份。')); return; }
+  busy(T('正在打包备份…'));
   try{
     const pieces=['{"app":"puja","version":1,"exported":'+Date.now()+',"scores":['];
     for(let k=0;k<metas.length;k++){
       const m=metas[k], data=await getData(m.id); if(!data) continue;
       const parts=[]; for(const p of data.parts) parts.push({mime:p.mime,name:p.name||'',b64:await b64Of(p.buf)});
       const meta={id:m.id,name:m.name,pages:m.pages,created:m.created,secs:m.secs,mode:m.mode,half:m.half!==false,invert:!!m.invert,updated:m.updated||m.created};
-      pieces.push((pieces.length>1?',':'')+JSON.stringify({meta,parts}));
+      let mk=null; try{ const r=await getMarksRec(m.id); mk=r&&r.pages?r.pages:null; }catch(e){}
+      pieces.push((pieces.length>1?',':'')+JSON.stringify({meta,parts,marks:mk}));
     }
     pieces.push(']}');
     const d=new Date(), stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     busy(false);
-    await downloads.save({filename:`谱架备份-${stamp}.json`,data:new Blob(pieces,{type:'application/json'})});
-    toast('备份文件已保存');
+    await downloads.save({filename:T('谱架备份-{0}.json',stamp),data:new Blob(pieces,{type:'application/json'})});
+    toast(T('备份文件已保存'));
   }catch(e){
     busy(false);
     const code=e&&e.code;
     if(code==='declined') return;
-    toast(code==='host_unavailable'?'这个 App 不能保存文件，请在浏览器里打开这个页面再备份。':'备份没有保存成功，请再试一次。');
+    toast(code==='host_unavailable'?T('这个 App 不能保存文件，请在浏览器里打开这个页面再备份。'):T('备份没有保存成功，请再试一次。'));
   }
 };
 restoreFile.addEventListener('change',()=>{ const f=restoreFile.files[0]; restoreFile.value=''; if(f) restoreBackup(f); });
 async function restoreBackup(f){
-  busy('正在读取备份…');
+  busy(T('正在读取备份…'));
   try{
-    if(/\.(pdf|jpe?g|png|heic|webp|gif)$/i.test(f.name)) throw new Error('这是曲谱文件，不是备份。请用上面的“导入曲谱”。');
+    if(/\.(pdf|jpe?g|png|heic|webp|gif)$/i.test(f.name)) throw new Error(T('这是曲谱文件，不是备份。请用上面的“导入曲谱”。'));
     let j;
-    try{ j=JSON.parse(await f.text()); }catch(_){ throw new Error('备份文件读不出来，可能没有完整传过来。请重新传一次。'); }
-    if(!j||j.app!=='puja'||!Array.isArray(j.scores)) throw new Error('这不是谱架的备份文件。');
+    try{ j=JSON.parse(await f.text()); }catch(_){ throw new Error(T('备份文件读不出来，可能没有完整传过来。请重新传一次。')); }
+    if(!j||j.app!=='puja'||!Array.isArray(j.scores)) throw new Error(T('这不是谱架的备份文件。'));
     const have=new Set((await listMeta()).map(m=>m.id)); let added=0, skipped=0;
     for(const s of j.scores){
       if(!s||!s.meta||!Array.isArray(s.parts)) continue;
@@ -920,13 +983,17 @@ async function restoreBackup(f){
       if(have.has(rid)||(cd&&!cd.deleted)){ skipped++; continue; }
       if(cd&&cd.deleted) rid=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
       const parts=s.parts.map(p=>({mime:String(p.mime||''),name:String(p.name||''),buf:bufOf(String(p.b64||''))}));
-      const meta={id:rid,name:String(s.meta.name||'未命名'),pages:Number(s.meta.pages)||parts.length,created:Number(s.meta.created)||Date.now(),
+      const meta={id:rid,name:String(s.meta.name||T('未命名')),pages:Number(s.meta.pages)||parts.length,created:Number(s.meta.created)||Date.now(),
         secs:Number(s.meta.secs)||40,mode:s.meta.mode==='page'?'page':'scroll',half:s.meta.half!==false,invert:!!s.meta.invert,updated:Date.now(),dirty:true};
       await putData({id:meta.id,parts}); await putMeta(meta); added++;
+      if(s.marks&&typeof s.marks==='object'){
+        const pm={}; for(const k in s.marks){ if(!/^\d+$/.test(k)) continue; pm[k]={s:(((s.marks[k]||{}).s)||[]).map(cleanStroke).filter(Boolean),u:Date.now()}; }
+        await putMarksRec({id:meta.id,pages:pm,dirty:Object.keys(pm)});
+      }
     }
     await renderList(); scheduleSync(300);
-    toast(`已恢复 ${added} 份曲谱`+(skipped?`，${skipped} 份本机已有，跳过`:''));
-  }catch(e){ toast(e&&e.message?e.message:'备份文件读取失败。'); }
+    toast(T('已恢复 {0} 份曲谱',added)+(skipped?T('，{0} 份本机已有，跳过',skipped):''));
+  }catch(e){ toast(e&&e.message?e.message:T('备份文件读取失败。')); }
   finally{ busy(false); }
 }
 
@@ -940,7 +1007,7 @@ async function renderParts(parts,onProg){
   const targetW=Math.min(2000,Math.round(Math.max(screen.width,screen.height)*dpr));
   for(const p of parts){
     if(p.mime==='application/pdf'){
-      if(!PDFJS) throw new Error('PDF 组件没有载入，请检查网络后刷新页面。');
+      if(!PDFJS) throw new Error(T('PDF 组件没有载入，请检查网络后刷新页面。'));
       const doc=await PDFJS.getDocument({data:new Uint8Array(p.buf.slice(0))}).promise;
       for(let i=1;i<=doc.numPages;i++){
         const page=await doc.getPage(i);
@@ -961,7 +1028,7 @@ async function renderParts(parts,onProg){
       const url=await objUrl(new Blob([p.buf],{type:p.mime}));
       const dim=await new Promise((res,rej)=>{ const im=new Image();
         im.onload=()=>res({w:im.naturalWidth,h:im.naturalHeight});
-        im.onerror=()=>rej(new Error(`“${p.name}”无法显示`)); im.src=url; });
+        im.onerror=()=>rej(new Error(T('“{0}”无法显示',p.name))); im.src=url; });
       out.push({url,w:dim.w,h:dim.h}); onProg(++done,n);
     }
   }
@@ -973,33 +1040,43 @@ async function openScore(id){
   const c=cloudDocs.get(id);
   if((!meta||!data||(meta.stale&&!meta.dirty)) && cloud && c && !c.deleted && Array.isArray(c.parts)){
     try{ ({meta,data}=await pullScore(id,c,meta)); }
-    catch(e){ busy(false); toast('从云端下载失败：'+(e&&e.message?e.message:'请检查网络')); if(!meta||!data) return; }
+    catch(e){ busy(false); toast(T('从云端下载失败：')+(e&&e.message?e.message:T('请检查网络'))); if(!meta||!data) return; }
     busy(false);
   }
-  if(!meta||!data){ toast('找不到这份曲谱的数据，请重新导入。'); return; }
+  if(!meta||!data){ toast(T('找不到这份曲谱的数据，请重新导入。')); return; }
   cur=meta; cur.opened=Date.now(); putMeta(cur);
   library.hidden=true; reader.hidden=false; titleEl.textContent=cur.name;
   reader.classList.toggle('invert',!!cur.invert); invBtn.setAttribute('aria-pressed',String(!!cur.invert));
   halfBtn.setAttribute('aria-pressed',String(cur.half!==false));
-  busy('正在载入曲谱…');
-  try{ pages=await renderParts(data.parts,(i,n)=>busy(`正在载入第 ${i} / ${n} 页…`)); }
-  catch(e){ busy(false); toast('载入失败：'+(e&&e.message?e.message:e)); closeReader(); return; }
+  busy(T('正在载入曲谱…'));
+  try{ pages=await renderParts(data.parts,(i,n)=>busy(T('正在载入第 {0} / {1} 页…',i,n))); }
+  catch(e){ busy(false); toast(T('载入失败：')+(e&&e.message?e.message:e)); closeReader(); return; }
   busy(false);
   if(cur.pages!==pages.length){ cur.pages=pages.length; putMeta(cur); }
+  await loadMarks(cur.id);
   pagesEl.innerHTML='';
-  pages.forEach((p,i)=>{ const im=new Image(); im.alt=`第 ${i+1} 页`; im.draggable=false;
-    im.style.aspectRatio=`${p.w} / ${p.h}`; im.src=p.url; pagesEl.appendChild(im); });
+  pages.forEach((p,i)=>{
+    const wrap=document.createElement('div'); wrap.className='pg';
+    const im=new Image(); im.alt=T('第 {0} 页',i+1); im.draggable=false;
+    im.style.aspectRatio=`${p.w} / ${p.h}`; im.src=p.url; wrap.appendChild(im);
+    const svg=document.createElementNS(SVGNS,'svg'); svg.setAttribute('class','ink'); svg.setAttribute('preserveAspectRatio','none');
+    wrap.appendChild(svg); renderInk(svg,i); pagesEl.appendChild(wrap); });
   step=0; scrollView.scrollTop=0; pos=0;
   applyMode(cur.mode==='page'?'page':'scroll');
   updateSpeedUI(); setPlayUI(); showBars(); requestWake();
   try{ reader.focus({preventScroll:true}); }catch(e){}
+  pullMarks(cur.id);
 }
 
 function closeReader(){
+  if(marking) setMarking(false);
+  clearTimeout(marksSaveT); if(marksRec){ const rec=marksRec; putMarksRec(rec).then(()=>scheduleSync()); }
+  marksRec=null; marks={}; undoStack=[];
   pauseScroll(); clearTimeout(saveT); if(cur) putMeta(cur);
   pages.forEach(p=>{ if(p.url.startsWith('blob:')) URL.revokeObjectURL(p.url); });
   pages=[]; pagesEl.innerHTML='';
   topHalf.firstElementChild.removeAttribute('src'); botHalf.firstElementChild.removeAttribute('src');
+  topHalf.querySelector('svg').innerHTML=''; botHalf.querySelector('svg').innerHTML='';
   reader.hidden=true; library.hidden=false; releaseWake(); cur=null; renderList();
 }
 
@@ -1011,7 +1088,7 @@ function applyMode(m){
   mode=m; if(cur) cur.mode=m;
   const isScroll=m==='scroll';
   scrollView.hidden=!isScroll; pageView.hidden=isScroll;
-  scrollCtl.hidden=!isScroll; pageCtl.hidden=isScroll; halfBtn.hidden=isScroll;
+  scrollCtl.hidden=!isScroll||marking; pageCtl.hidden=isScroll||marking; halfBtn.hidden=isScroll;
   modeScrollBtn.setAttribute('aria-pressed',String(isScroll)); modePageBtn.setAttribute('aria-pressed',String(!isScroll));
   if(isScroll) updateProgress(); else renderStage();
 }
@@ -1043,12 +1120,12 @@ function speed(){
   let h=0; for(const im of imgs) h+=im.getBoundingClientRect().height;
   return (h/imgs.length)/cur.secs;
 }
-function setPlayUI(){ playBtn.innerHTML=(playing||counting)?PAUSE+'暂停':PLAY+'开始'; }
-function fmtDur(s){ s=Math.round(s); const m=Math.floor(s/60), r=s%60; return m?(r?`${m} 分 ${r} 秒`:`${m} 分钟`):`${r} 秒`; }
+function setPlayUI(){ playBtn.innerHTML=(playing||counting)?PAUSE+T('暂停'):PLAY+T('开始'); }
+function fmtDur(s){ s=Math.round(s); const m=Math.floor(s/60), r=s%60; return m?(r?T('{0} 分 {1} 秒',m,r):T('{0} 分钟',m)):T('{0} 秒',r); }
 function updateSpeedUI(){
   if(!cur) return;
-  speedB.textContent=`每页 ${cur.secs} 秒`;
-  speedS.textContent=`全曲约 ${fmtDur(cur.secs*Math.max(1,pages.length))}`;
+  speedB.textContent=T('每页 {0} 秒',cur.secs);
+  speedS.textContent=T('全曲约 {0}',fmtDur(cur.secs*Math.max(1,pages.length)));
   range.value=String(-cur.secs);
 }
 function setSecs(v){ cur.secs=Math.max(5,Math.min(300,Math.round(v))); updateSpeedUI(); spd=speed(); saveSoon(); }
@@ -1061,7 +1138,7 @@ function frame(t){
   else{
     const st=scrollView.scrollTop; if(Math.abs(st-pos)>4) pos=st;
     pos+=spd*dt;
-    if(pos>=max){ scrollView.scrollTop=max; pauseScroll(); toast('已经到结尾'); return; }
+    if(pos>=max){ scrollView.scrollTop=max; pauseScroll(); toast(T('已经到结尾')); return; }
     scrollView.scrollTop=pos;
   }
   updateProgress();
@@ -1086,7 +1163,7 @@ function stepBack(){ scrollView.scrollTop=Math.max(0,scrollView.scrollTop-scroll
 scrollView.addEventListener('touchstart',()=>{ touching=true; clearTimeout(touchT); },{passive:true});
 scrollView.addEventListener('touchend',()=>{ clearTimeout(touchT); touchT=setTimeout(()=>{ touching=false; pos=scrollView.scrollTop; },450); },{passive:true});
 scrollView.addEventListener('scroll',()=>{ const h=scrollView.scrollHeight; ratio=h?scrollView.scrollTop/h:0; if(!playing) updateProgress(); },{passive:true});
-scrollView.addEventListener('click',()=>{ if(playing||counting) pauseScroll(); else toggleBars(); });
+scrollView.addEventListener('click',()=>{ if(marking) return; if(playing||counting) pauseScroll(); else toggleBars(); });
 
 playBtn.onclick=togglePlay;
 $('#topBtn').onclick=()=>{ scrollView.scrollTop=0; pos=0; updateProgress(); };
@@ -1098,11 +1175,11 @@ range.addEventListener('input',()=>setSecs(-Number(range.value)));
 const isHalf=()=>!!cur && cur.half!==false;
 function maxStep(){ return isHalf()?2*(pages.length-1):pages.length-1; }
 function halves(){ return isHalf()?[Math.ceil(step/2),Math.floor(step/2)]:[step,step]; }
-function placeHalf(el,p,W,H,top,height){
-  const img=el.firstElementChild; const s=Math.min(W/p.w,H/p.h); const w=p.w*s, h=p.h*s;
+function placeHalf(el,idx,W,H,top,height){
+  const p=pages[idx], img=el.firstElementChild, svg=el.querySelector('svg.ink'); const s=Math.min(W/p.w,H/p.h); const w=p.w*s, h=p.h*s;
   el.style.top=top+'px'; el.style.height=height+'px';
-  img.style.width=w+'px'; img.style.height=h+'px';
-  img.style.left=((W-w)/2)+'px'; img.style.top=((H-h)/2-top)+'px';
+  for(const n of [img,svg]){ n.style.width=w+'px'; n.style.height=h+'px'; n.style.left=((W-w)/2)+'px'; n.style.top=((H-h)/2-top)+'px'; }
+  if(svg.dataset.page!==String(idx)||!drawing) renderInk(svg,idx);
   if(img.getAttribute('src')!==p.url){
     img.src=p.url;
     if(!reduced && el.animate) el.animate([{opacity:0.15},{opacity:1}],{duration:200,easing:'ease-out'});
@@ -1113,31 +1190,211 @@ function renderStage(){
   step=Math.max(0,Math.min(step,maxStep()));
   const W=stage.clientWidth, H=stage.clientHeight, mid=Math.round(H/2);
   const [tp,bp]=halves();
-  placeHalf(topHalf,pages[tp],W,H,0,mid);
-  placeHalf(botHalf,pages[bp],W,H,mid,H-mid);
+  placeHalf(topHalf,tp,W,H,0,mid);
+  placeHalf(botHalf,bp,W,H,mid,H-mid);
   seam.style.top=mid+'px'; seam.hidden=tp===bp;
-  pageLabel.textContent= tp===bp ? `第 ${tp+1} / ${pages.length} 页` : `上半第 ${tp+1} 页，下半第 ${bp+1} 页`;
+  pageLabel.textContent= tp===bp ? T('第 {0} / {1} 页',tp+1,pages.length) : T('上半第 {0} 页，下半第 {1} 页',tp+1,bp+1);
   updateProgress();
 }
-function next(){ if(step>=maxStep()){ toast('已经是最后一页'); return; } step++; renderStage(); hideBars(); }
-function prev(){ if(step<=0){ toast('已经是第一页'); return; } step--; renderStage(); hideBars(); }
+function next(){ if(step>=maxStep()){ toast(T('已经是最后一页')); return; } step++; renderStage(); hideBars(); }
+function prev(){ if(step<=0){ toast(T('已经是第一页')); return; } step--; renderStage(); hideBars(); }
 
 let sx=null, sy=0, swallow=false;
 pageView.addEventListener('touchstart',e=>{ const t=e.touches[0]; sx=t.clientX; sy=t.clientY; },{passive:true});
 pageView.addEventListener('touchend',e=>{
-  if(sx===null) return; const t=e.changedTouches[0]; const dx=t.clientX-sx, dy=t.clientY-sy; sx=null;
+  if(sx===null) return; if(marking){ sx=null; return; } const t=e.changedTouches[0]; const dx=t.clientX-sx, dy=t.clientY-sy; sx=null;
   if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5){ dx<0?next():prev(); swallow=true; setTimeout(()=>{swallow=false;},400); }
 },{passive:true});
 pageView.addEventListener('click',e=>{
-  if(swallow) return;
+  if(swallow||marking) return;
   const r=pageView.getBoundingClientRect(); const x=(e.clientX-r.left)/r.width;
   if(x<0.33) prev(); else if(x>0.67) next(); else toggleBars();
 });
 $('#prevBtn').onclick=prev; $('#nextBtn').onclick=next;
 
+/* ---------- markup: pen, highlighter, eraser ---------- */
+const markBtn=$('#markBtn'), inkCtl=$('#inkCtl'), sizeBtn=$('#sizeBtn'), undoBtn=$('#undoBtn'), clearBtn=$('#clearBtn');
+const HL_COLOR='#f2c200', SVGNS='http://www.w3.org/2000/svg';
+let marking=false, inkTool='pen', inkColor='#1a1a1a', inkThick=false, marks={}, marksRec=null, undoStack=[], penSeen=false;
+const ptrs=new Map(); let drawing=null, pan=null, marksSaveT=0;
+const r1=v=>Math.round(v*10)/10;
+function safeColor(c){ return /^#[0-9a-f]{6}$/i.test(c||'')?c:'#1a1a1a'; }
+function cleanStroke(s){
+  if(!s||!Array.isArray(s.p)) return null;
+  let p=s.p.map(Number).filter(Number.isFinite); if(p.length%2) p=p.slice(0,-1); if(p.length<2) return null;
+  return {t:s.t==='h'?'h':'p',c:safeColor(s.c),w:Math.min(40,Math.max(0.5,Number(s.w)||2.2)),p};
+}
+function pathD(p){
+  let d='M'+p[0]+' '+p[1];
+  if(p.length<=2) return d+' L'+p[0]+' '+p[1];
+  for(let i=2;i<p.length-2;i+=2) d+=' Q'+p[i]+' '+p[i+1]+' '+r1((p[i]+p[i+2])/2)+' '+r1((p[i+1]+p[i+3])/2);
+  return d+' L'+p[p.length-2]+' '+p[p.length-1];
+}
+function strokeSvg(s){
+  return '<path d="'+pathD(s.p)+'" fill="none" stroke="'+safeColor(s.c)+'" stroke-width="'+Number(s.w)+'" stroke-linecap="round" stroke-linejoin="round"'+(s.t==='h'?' stroke-opacity="0.38"':'')+'/>';
+}
+function pageH(i){ const p=pages[i]; return p?r1(1000*p.h/p.w):1414; }
+function renderInk(svg,i){ if(!svg||!pages[i]) return; svg.dataset.page=i; svg.setAttribute('viewBox','0 0 1000 '+pageH(i)); svg.innerHTML=(marks[i]||[]).map(strokeSvg).join(''); }
+function refreshInk(i){ document.querySelectorAll('#reader svg.ink').forEach(s=>{ const k=Number(s.dataset.page); if(s.dataset.page!=null && (i==null||k===i)) renderInk(s,k); }); }
+function svgPoint(svg,e){ const r=svg.getBoundingClientRect(), H=pageH(Number(svg.dataset.page)); return [r1((e.clientX-r.left)/r.width*1000), r1((e.clientY-r.top)/r.height*H)]; }
+
+async function loadMarks(id){
+  let rec=null; try{ rec=await getMarksRec(id); }catch(e){}
+  marksRec=rec&&rec.pages?rec:{id,pages:{},dirty:[]}; if(!Array.isArray(marksRec.dirty)) marksRec.dirty=[];
+  marks={}; for(const k in marksRec.pages) marks[k]=((marksRec.pages[k]||{}).s||[]).map(cleanStroke).filter(Boolean);
+  undoStack=[];
+}
+function saveMarksPage(i){
+  if(!marksRec) return; const k=String(i);
+  marksRec.pages[k]={s:marks[i]||[],u:Date.now()};
+  if(!marksRec.dirty.includes(k)) marksRec.dirty.push(k);
+  clearTimeout(marksSaveT); const rec=marksRec;
+  marksSaveT=setTimeout(async()=>{ await putMarksRec(rec); scheduleSync(); },700);
+}
+async function pushMarks(id){
+  if(!cloud||!cloudReady) return;
+  const c=cloudDocs.get(id); if(c&&c.deleted) return;
+  if(!c){ const m=await getMeta(id); if(!m||!m.synced) return; }
+  const rec=(marksRec&&marksRec.id===id)?marksRec:await getMarksRec(id);
+  if(!rec||!Array.isArray(rec.dirty)||!rec.dirty.length) return;
+  const sent={}, done=[];
+  for(const k of rec.dirty.slice()){
+    const pg=rec.pages[k]||{s:[],u:Date.now()}; const body={s:pg.s||[],u:pg.u||Date.now()};
+    if(JSON.stringify(body).length>240000){ toast(T('第 {0} 页的标注太多，无法同步。',Number(k)+1)); done.push(k); sent[k]=pg.u; continue; }
+    try{ await cloud.col.doc(id).collection('marks').doc('p'+k).set(body); done.push(k); sent[k]=pg.u; }catch(e){ break; }
+  }
+  rec.dirty=rec.dirty.filter(k=>!(done.includes(k)&&(rec.pages[k]||{}).u===sent[k]));
+  await putMarksRec(rec);
+}
+async function pullMarks(id){
+  if(!cloud||!cloudReady) return; const c=cloudDocs.get(id); if(!c||c.deleted) return;
+  let snap; try{ snap=await cloud.col.doc(id).collection('marks').get(); }catch(e){ return; }
+  if(!cur||cur.id!==id||!marksRec) return;
+  let changed=false;
+  for(const d of snap.docs){
+    const k=String(d.id).replace(/^p/,''); if(!/^\d+$/.test(k)||marksRec.dirty.includes(k)) continue;
+    const body=d.data()||{}, local=marksRec.pages[k];
+    if(!local||(Number(body.u)||0)>(local.u||0)){
+      const s=(Array.isArray(body.s)?body.s:[]).map(cleanStroke).filter(Boolean);
+      marks[k]=s; marksRec.pages[k]={s,u:Number(body.u)||Date.now()}; changed=true;
+    }
+  }
+  if(changed){ await putMarksRec(marksRec); refreshInk(); }
+}
+
+function touchesY(){ const ts=[...ptrs.values()].filter(p=>p.type==='touch'); return ts.length?ts.reduce((a,p)=>a+p.y,0)/ts.length:null; }
+function startDraw(svg,e){
+  const page=Number(svg.dataset.page), pt=svgPoint(svg,e);
+  if(inkTool==='erase'){ drawing={pid:e.pointerId,type:e.pointerType,svg,page,erase:true,removed:[]}; eraseAt(pt); return; }
+  const hl=inkTool==='hl';
+  const stroke={t:hl?'h':'p',c:hl?HL_COLOR:inkColor,w:hl?(inkThick?24:14):(inkThick?4.5:2.2),p:pt.slice()};
+  const path=document.createElementNS(SVGNS,'path');
+  path.setAttribute('fill','none'); path.setAttribute('stroke',stroke.c); path.setAttribute('stroke-width',String(stroke.w));
+  path.setAttribute('stroke-linecap','round'); path.setAttribute('stroke-linejoin','round'); if(hl) path.setAttribute('stroke-opacity','0.38');
+  path.setAttribute('d',pathD(stroke.p)); svg.appendChild(path);
+  drawing={pid:e.pointerId,type:e.pointerType,svg,page,stroke,path};
+}
+function drawTo(e){
+  const pt=svgPoint(drawing.svg,e);
+  if(drawing.erase){ eraseAt(pt); return; }
+  const p=drawing.stroke.p;
+  if(Math.hypot(pt[0]-p[p.length-2],pt[1]-p[p.length-1])<1.5) return;
+  p.push(pt[0],pt[1]); drawing.path.setAttribute('d',pathD(p));
+}
+function eraseAt(pt){
+  const list=marks[drawing.page]; if(!list||!list.length) return;
+  const keep=[]; let hit=false;
+  for(const s of list){
+    let near=false; const r=10+s.w/2;
+    for(let i=0;i<s.p.length;i+=2){ if(Math.hypot(s.p[i]-pt[0],s.p[i+1]-pt[1])<r){ near=true; break; } }
+    if(near){ drawing.removed.push(s); hit=true; } else keep.push(s);
+  }
+  if(hit){ marks[drawing.page]=keep; refreshInk(drawing.page); }
+}
+function endDraw(){
+  const d=drawing; drawing=null; if(!d) return;
+  if(d.erase){ if(d.removed.length){ undoStack.push({page:d.page,removed:d.removed}); saveMarksPage(d.page); } return; }
+  (marks[d.page]=marks[d.page]||[]).push(d.stroke);
+  undoStack.push({page:d.page,added:d.stroke}); saveMarksPage(d.page); refreshInk(d.page);
+}
+function cancelDrawing(){
+  const d=drawing; drawing=null; if(!d) return;
+  if(d.path) d.path.remove();
+  if(d.erase&&d.removed.length){ undoStack.push({page:d.page,removed:d.removed}); saveMarksPage(d.page); }
+}
+reader.addEventListener('pointerdown',e=>{
+  if(!marking) return; const svg=e.target.closest&&e.target.closest('svg.ink'); if(!svg) return;
+  e.preventDefault();
+  if(e.pointerType==='pen') penSeen=true;
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,type:e.pointerType});
+  try{ svg.setPointerCapture(e.pointerId); }catch(_){}
+  const nTouch=[...ptrs.values()].filter(p=>p.type==='touch').length;
+  if(e.pointerType==='touch'&&(penSeen||nTouch>=2)){
+    if(drawing&&drawing.type==='touch') cancelDrawing();
+    pan={y:touchesY()}; return;
+  }
+  if(drawing||pan) return;
+  startDraw(svg,e);
+});
+reader.addEventListener('pointermove',e=>{
+  const p=ptrs.get(e.pointerId); if(!p) return; p.x=e.clientX; p.y=e.clientY;
+  if(pan){ if(p.type==='touch'){ const y=touchesY(); if(mode==='scroll'&&y!=null) scrollView.scrollTop-=(y-pan.y); pan.y=y; } return; }
+  if(!drawing||drawing.pid!==e.pointerId) return;
+  e.preventDefault();
+  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];
+  for(const ev of (evs.length?evs:[e])) drawTo(ev);
+});
+function inkUp(e){
+  if(!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId);
+  if(drawing&&drawing.pid===e.pointerId){ if(e.type==='pointercancel') cancelDrawing(); else endDraw(); }
+  if(pan){ const y=touchesY(); if(y==null) pan=null; else pan.y=y; }
+}
+reader.addEventListener('pointerup',inkUp);
+reader.addEventListener('pointercancel',inkUp);
+
+function setInkUI(){
+  inkCtl.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===inkTool)));
+  inkCtl.querySelectorAll('[data-color]').forEach(b=>b.setAttribute('aria-pressed',String(inkTool==='pen'&&b.dataset.color===inkColor)));
+  sizeBtn.textContent=inkThick?T('粗'):T('细');
+}
+inkCtl.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.tool){ inkTool=b.dataset.tool; setInkUI(); }
+  else if(b.dataset.color){ inkColor=b.dataset.color; inkTool='pen'; setInkUI(); }
+});
+sizeBtn.onclick=()=>{ inkThick=!inkThick; setInkUI(); };
+function setMarking(on){
+  if(on&&!pages.length) return;
+  marking=on; reader.classList.toggle('marking',on); markBtn.setAttribute('aria-pressed',String(on));
+  inkCtl.hidden=!on; scrollCtl.hidden=on||mode!=='scroll'; pageCtl.hidden=on||mode!=='page';
+  if(on){ pauseScroll(); showBars(); setInkUI(); toast(T('用手指或 Apple Pencil 在谱上写。两指上下拖动可以滚动；用 Apple Pencil 时，一指就能滚动。')); }
+  else{ cancelDrawing(); ptrs.clear(); pan=null; }
+}
+markBtn.onclick=()=>setMarking(!marking);
+$('#inkDone').onclick=()=>setMarking(false);
+undoBtn.onclick=()=>{
+  const a=undoStack.pop(); if(!a){ toast(T('没有可以撤销的了')); return; }
+  const list=marks[a.page]=marks[a.page]||[];
+  if(a.added){ const i=list.lastIndexOf(a.added); if(i>=0) list.splice(i,1); }
+  if(a.removed) list.push(...a.removed);
+  if(a.cleared) marks[a.page]=a.cleared.slice();
+  saveMarksPage(a.page); refreshInk(a.page);
+};
+function currentPage(){ return mode==='scroll'?pageAtScroll():halves()[1]; }
+clearBtn.onclick=()=>{
+  const pg=currentPage();
+  if(!(marks[pg]||[]).length){ toast(T('第 {0} 页没有标注',pg+1)); return; }
+  if(!clearBtn.classList.contains('confirm')){
+    clearBtn.classList.add('confirm'); clearBtn.textContent=T('清除第 {0} 页？',pg+1);
+    setTimeout(()=>{ clearBtn.classList.remove('confirm'); clearBtn.textContent=T('清除本页'); },3000); return;
+  }
+  clearBtn.classList.remove('confirm'); clearBtn.textContent=T('清除本页');
+  undoStack.push({page:pg,cleared:marks[pg].slice()}); marks[pg]=[]; saveMarksPage(pg); refreshInk(pg);
+};
+
 /* ---------- bars, progress, toggles ---------- */
 function showBars(){ reader.classList.remove('bars-hidden'); }
-function hideBars(){ reader.classList.add('bars-hidden'); }
+function hideBars(){ if(marking) return; reader.classList.add('bars-hidden'); }
 function toggleBars(){ reader.classList.contains('bars-hidden')?showBars():hideBars(); }
 function updateProgress(){
   let f=0;
@@ -1151,7 +1408,7 @@ modePageBtn.onclick=()=>setMode('page');
 halfBtn.onclick=()=>{
   const tp=halves()[0]; cur.half=!isHalf(); step=cur.half?tp*2:tp;
   halfBtn.setAttribute('aria-pressed',String(cur.half)); renderStage(); saveSoon();
-  toast(cur.half?'已开启半页翻':'已改为整页翻');
+  toast(cur.half?T('已开启半页翻'):T('已改为整页翻'));
 };
 invBtn.onclick=()=>{ cur.invert=!cur.invert; reader.classList.toggle('invert',cur.invert); invBtn.setAttribute('aria-pressed',String(cur.invert)); saveSoon(); };
 
@@ -1163,8 +1420,8 @@ fsBtn.onclick=()=>{
   try{
     if(inFS){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); return; }
     const r=reqFS.call(docEl);
-    if(r && r.catch) r.catch(()=>toast('这里不能全屏。在 Safari 里直接打开这个页面就可以。'));
-  }catch(e){ toast('这里不能全屏。在 Safari 里直接打开这个页面就可以。'); }
+    if(r && r.catch) r.catch(()=>toast(T('这里不能全屏。在 Safari 里直接打开这个页面就可以。')));
+  }catch(e){ toast(T('这里不能全屏。在 Safari 里直接打开这个页面就可以。')); }
 };
 
 /* blur bar buttons after tapping so pedal keys don't re-trigger them */
@@ -1181,6 +1438,7 @@ window.addEventListener('keydown',e=>{
   if(!fwd && !back) return;
   e.preventDefault();
   if(mode==='page'){ fwd?next():prev(); }
+  else if(marking){ if(fwd) scrollView.scrollTop+=scrollView.clientHeight*0.4; else stepBack(); }
   else{ fwd?togglePlay():stepBack(); }
 });
 
@@ -1201,6 +1459,16 @@ window.addEventListener('resize',()=>{
   if(mode==='page') renderStage();
   else{ scrollView.scrollTop=ratio*scrollView.scrollHeight; pos=scrollView.scrollTop; spd=speed(); updateProgress(); }
 });
+
+langBtn.onclick=()=>{
+  lang=lang==='en'?'zh':'en'; try{ localStorage.setItem('puja-lang',lang); }catch(e){}
+  applyLang(); renderList();
+  if(syncArgs) setSync(T(...syncArgs));
+  if(cloud&&cloudReady) updateSyncSummary();
+  setScanUI();
+  if(!draftEl.hidden){ draftTitle.textContent=draftTarget?T('给“{0}”加页',draftTarget.name):T('拍照导入'); renderThumbs(); }
+  if(cur&&pages.length){ updateSpeedUI(); setPlayUI(); setInkUI(); if(mode==='page') renderStage(); }
+};
 
 renderList();
 initCloud();
