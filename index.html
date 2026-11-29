@@ -1,0 +1,1210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="谱架">
+<title>谱架</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<style>
+:root{
+  --paper:#F3F5F9; --surface:#FFFFFF; --ink:#1D2540; --muted:#5D6681; --line:#CDD3E1;
+  --brass:#9C6E12; --brass-soft:#F3E6C8; --on-brass:#FFFFFF; --danger:#A3322A; --desk:#DCE0E8;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#131828; --surface:#1B2135; --ink:#E5E8F1; --muted:#9AA2BB; --line:#2E3650;
+    --brass:#D7A64A; --brass-soft:#3A3020; --on-brass:#1B1405; --danger:#E0786E; --desk:#0C101C;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#131828; --surface:#1B2135; --ink:#E5E8F1; --muted:#9AA2BB; --line:#2E3650;
+  --brass:#D7A64A; --brass-soft:#3A3020; --on-brass:#1B1405; --danger:#E0786E; --desk:#0C101C;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);
+  font:16px/1.65 "Avenir Next","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button,label.btn{cursor:pointer}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- library ---------- */
+#library{max-width:780px;margin:0 auto;padding:0 22px 72px}
+.masthead{padding:52px 0 6px}
+.staff{position:relative;height:57.5px;margin-bottom:26px;
+  background:repeating-linear-gradient(to bottom,var(--line) 0 1.5px,transparent 1.5px 14px)}
+.staff::after{content:"";position:absolute;right:0;top:0;bottom:0;width:11px;
+  border-left:1.5px solid var(--brass);border-right:5px solid var(--brass)}
+.staff h1{position:absolute;left:0;top:50%;transform:translateY(-50%);margin:0;padding:0 16px 0 0;
+  background:var(--paper);font:600 58px/1 "Songti SC","Noto Serif SC","STSong","SimSun",serif;letter-spacing:.06em}
+.lede{margin:0 0 22px;color:var(--muted);font-size:17px;max-width:32em}
+.actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:12px;
+  border:1.5px solid var(--line);background:var(--surface);font-weight:600}
+.btn.primary{background:var(--brass);border-color:var(--brass);color:var(--on-brass)}
+.hint{color:var(--muted);font-size:14px;max-width:26em;line-height:1.5}
+#list{margin-top:36px;border-top:1.5px solid var(--ink)}
+.row{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+.row .open{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;padding:16px 4px;background:none;border:0;text-align:left}
+.row .name{font-size:19px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .meta{font-size:14px;color:var(--muted)}
+.row input{flex:1;min-width:0;margin:10px 0;font-size:19px;font-weight:600;padding:8px 10px;border:1.5px solid var(--brass);border-radius:8px;background:var(--surface)}
+.ghost{background:none;border:0;padding:10px 12px;border-radius:8px;color:var(--muted);font-size:15px;white-space:nowrap}
+.ghost:hover{background:var(--brass-soft)}
+.ghost.confirm{color:var(--danger);font-weight:600}
+.empty{margin:0;padding:26px 4px;color:var(--muted);border-bottom:1px solid var(--line)}
+.tips{margin-top:48px}
+.sect{margin-top:48px}
+.syncline{margin:0 0 14px}
+.synchint{margin:14px 0 0;max-width:40em}
+.sect h2,.tips h2{font:600 21px/1.3 "Songti SC","Noto Serif SC","STSong",serif;margin:0 0 14px}
+.tips dl{margin:0;display:grid;grid-template-columns:6.5em 1fr;gap:12px 20px}
+.tips dt{font-weight:600}
+.tips dd{margin:0;color:var(--muted)}
+@media (max-width:560px){.tips dl{grid-template-columns:1fr;gap:2px}.tips dd{margin-bottom:12px}.staff h1{font-size:46px}}
+
+/* ---------- reader ---------- */
+#reader{position:fixed;inset:0;background:var(--desk);overflow:hidden;outline:none;z-index:5}
+#reader.invert{--desk:#04060B}
+.view{position:absolute;inset:0}
+#scrollView{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-top:env(safe-area-inset-top,0px)}
+#pages{max-width:1500px;margin:0 auto;padding-bottom:65vh}
+#pages img{display:block;width:100%;height:auto;background:#fff;margin:0 0 6px}
+#pages img,.half img{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pageView{touch-action:manipulation}
+#stage{position:absolute;left:0;right:0;top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px)}
+.half{position:absolute;left:0;right:0;overflow:hidden}
+.half img{position:absolute;background:#fff}
+#seam{position:absolute;left:0;right:0;height:3px;margin-top:-1.5px;background:#D7A64A;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.invert #pages img,.invert .half img{filter:invert(1) hue-rotate(180deg)}
+
+.bar{position:absolute;left:0;right:0;z-index:3;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;
+  background:rgba(20,24,38,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#F0F2F7;
+  transition:transform .25s ease,opacity .25s ease}
+#topbar{top:0;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+#bottombar{bottom:0;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));justify-content:center}
+.bars-hidden #topbar{transform:translateY(-100%);opacity:0;pointer-events:none}
+.bars-hidden #bottombar{transform:translateY(100%);opacity:0;pointer-events:none}
+.tb{min-height:42px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#F0F2F7;font-size:15px;white-space:nowrap}
+.tb[aria-pressed="true"]{background:#D7A64A;border-color:#D7A64A;color:#1B1405;font-weight:600}
+#title{flex:1;min-width:5em;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px}
+.seg{display:inline-flex;border:1px solid rgba(255,255,255,.2);border-radius:10px;overflow:hidden}
+.seg button{min-height:42px;padding:0 18px;border:0;background:transparent;color:#F0F2F7;font-size:15px}
+.seg button[aria-pressed="true"]{background:#D7A64A;color:#1B1405;font-weight:600}
+.ctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+#play{min-width:116px;min-height:54px;border-radius:27px;border:0;background:#D7A64A;color:#1B1405;font-weight:700;font-size:17px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#play svg{width:18px;height:18px}
+.speed{display:flex;flex-direction:column;align-items:center;min-width:8.5em;line-height:1.35}
+.speed b{font-size:16px}
+.speed small{font-size:12.5px;opacity:.75}
+input[type=range]{width:min(220px,40vw);accent-color:#D7A64A}
+#pageLabel{min-width:10em;text-align:center;font-variant-numeric:tabular-nums}
+#progress{position:absolute;left:0;right:0;top:env(safe-area-inset-top,0px);height:3px;z-index:2;pointer-events:none}
+#progress i{display:block;height:100%;width:0;background:#D7A64A}
+#countdown{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:4}
+#countdown span{width:190px;height:190px;border-radius:50%;display:grid;place-items:center;
+  font:700 110px/1 "Avenir Next",system-ui,sans-serif;color:#fff;background:rgba(20,24,38,.75)}
+#loading{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(15,19,30,.5);color:#fff;font-size:17px}
+#loading div{background:rgba(20,24,38,.96);padding:18px 26px;border-radius:14px}
+#toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:21;
+  background:rgba(20,24,38,.96);color:#fff;padding:10px 18px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .2s;
+  pointer-events:none;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+/* ---------- photo draft ---------- */
+#draft{position:fixed;inset:0;z-index:10;background:var(--paper);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.dwrap{max-width:900px;margin:0 auto;padding:calc(26px + env(safe-area-inset-top,0px)) 22px 0;min-height:100%;display:flex;flex-direction:column}
+.dwrap h2{font:600 26px/1.3 "Songti SC","Noto Serif SC","STSong",serif;margin:0 0 6px}
+.dhint{margin:0 0 16px;color:var(--muted);max-width:36em}
+#draftName{width:100%;max-width:28em;font-size:18px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);margin-bottom:20px}
+#thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:18px;flex:1;align-content:start;padding-bottom:22px}
+.thumb{margin:0}
+.thumb img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.thumb figcaption{display:flex;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:14px}
+.thumb figcaption b{width:100%;font-variant-numeric:tabular-nums}
+.thumb .ghost{padding:6px 7px;font-size:14px}
+.ghost:disabled{opacity:.35;cursor:default;background:none}
+.dempty{grid-column:1/-1;margin:0;padding:44px 16px;color:var(--muted);text-align:center;border:1.5px dashed var(--line);border-radius:12px}
+.dbar{position:sticky;bottom:0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px 0 calc(14px + env(safe-area-inset-bottom,0px));background:var(--paper);border-top:1px solid var(--line)}
+.dbar .spacer{flex:1}
+.btn:disabled{opacity:.45;cursor:default}
+.btn[aria-pressed="true"]{border-color:var(--brass);color:var(--brass)}
+#cropper{position:fixed;inset:0;z-index:15;background:#0E121C;color:#F0F2F7;display:flex;flex-direction:column}
+.ctop{margin:0;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 8px;text-align:center}
+#cstage{position:relative;flex:1;min-height:0;touch-action:none}
+#cwrap{position:absolute}
+#cimg{display:block;width:100%;height:100%;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#csvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#cpoly{fill:rgba(215,166,74,.16);stroke:#D7A64A;stroke-width:2.5;vector-effect:non-scaling-stroke}
+.handle{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid #D7A64A;background:rgba(215,166,74,.28);touch-action:none;cursor:grab}
+.handle.drag{background:rgba(215,166,74,.65)}
+.cbot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+.cbot .spacer{flex:1}
+.tb.go{background:#D7A64A;border-color:#D7A64A;color:#1B1405;font-weight:600}
+@media (prefers-reduced-motion:reduce){.bar,#toast{transition:none}}
+</style>
+</head>
+<body>
+
+<main id="library">
+  <header class="masthead">
+    <div class="staff"><h1>谱架</h1></div>
+    <p class="lede">导入长长的曲谱，演奏时让它自己往下走；或者用半页翻，眼睛不用追着翻页跑。</p>
+    <div class="actions">
+      <label class="btn primary" for="file">导入曲谱</label>
+      <label class="btn" id="camBtn" for="cam">拍照导入</label>
+      <input class="sr" type="file" id="file" accept="application/pdf,image/*,.json,application/json" multiple>
+      <input class="sr" type="file" id="cam" accept="image/*" capture="environment">
+      <input class="sr" type="file" id="addPhotos" accept="image/*" multiple>
+      <span class="hint">导入支持 PDF 和照片。拍照导入可以一页接一页拍，拍完再排顺序。</span>
+    </div>
+  </header>
+  <section id="list" aria-label="我的曲谱"></section>
+  <p id="empty" class="empty" hidden>谱架还是空的。点“导入曲谱”，从“文件”或“照片”里选一份谱。</p>
+  <section class="sect">
+    <h2>同步与备份</h2>
+    <p id="syncStatus" class="syncline">正在检查云同步…</p>
+    <div class="actions">
+      <button class="btn" id="syncNow" hidden>立即同步</button>
+      <button class="btn" id="backupBtn" hidden>下载备份文件</button>
+      <label class="btn" for="restoreFile">从备份恢复</label>
+      <input class="sr" type="file" id="restoreFile">
+    </div>
+    <p class="hint synchint">云同步用的是你的 Claude 账号：在 iPad、手机或电脑上打开这个页面的同一个链接，曲谱会自动出现，速度设置也会跟着走。另一台设备上的曲谱会先显示“在云端”，第一次打开时才下载。备份文件可以存到“文件”或 iCloud 云盘，换设备或清理浏览器时用来恢复。</p>
+  </section>
+  <section class="tips">
+    <h2>怎么用</h2>
+    <dl>
+      <dt>滚动模式</dt><dd>设好“每页几秒”，点“开始”，倒数 3 秒后谱面匀速往上走。演奏中点一下谱面就暂停；手指拖动可以随时调整位置，松手后接着滚。</dd>
+      <dt>翻页模式</dt><dd>点屏幕右侧翻到下一页，点左侧回上一页，也可以左右滑动；点中间显示按钮。</dd>
+      <dt>半页翻</dt><dd>翻页时先把上半屏换成下一页的开头，你还在看当前页的下半部分；再翻一次，下半屏才换。中间的金色线是新旧两页的分界。</dd>
+      <dt>拍照导入</dt><dd>点“拍照导入”拍第一页，拍完回到整理页，再点“再拍一页”接着拍，最后点“保存”。顺序拍错可以前移、后移，横着的照片可以旋转。扫描模式会自动裁边、拉正、去阴影，框得不准可以“调四角”。已有的曲谱可以点“加页”补拍。</dd>
+      <dt>蓝牙踏板</dt><dd>踏板设成方向键或翻页键模式即可。翻页模式下左右踏板是上一页、下一页；滚动模式下右踏板开始或暂停，左踏板往回退一点。踏板没反应时，先点一下谱面。</dd>
+      <dt>保存</dt><dd>曲谱只存在这台设备的浏览器里，不会上传。浏览器清理网站数据时会一起删除，原文件请另外保留。</dd>
+    </dl>
+  </section>
+</main>
+
+<div id="reader" tabindex="-1" hidden>
+  <div id="scrollView" class="view"><div id="pages"></div></div>
+  <div id="pageView" class="view" hidden>
+    <div id="stage">
+      <div class="half" id="topHalf"><img alt="上半屏"></div>
+      <div class="half" id="botHalf"><img alt="下半屏"></div>
+      <div id="seam" hidden></div>
+    </div>
+  </div>
+  <div id="progress"><i></i></div>
+  <header id="topbar" class="bar">
+    <button class="tb" id="backBtn">‹ 谱架</button>
+    <div id="title"></div>
+    <div class="seg" role="group" aria-label="阅读方式">
+      <button id="modeScroll" aria-pressed="true">滚动</button><button id="modePage" aria-pressed="false">翻页</button>
+    </div>
+    <button class="tb" id="halfBtn" aria-pressed="true">半页翻</button>
+    <button class="tb" id="invBtn" aria-pressed="false">反色</button>
+    <button class="tb" id="fsBtn">全屏</button>
+  </header>
+  <footer id="bottombar" class="bar">
+    <div class="ctl" id="scrollCtl">
+      <button class="tb" id="topBtn">回到开头</button>
+      <button class="tb" id="slowBtn" aria-label="慢一点">慢</button>
+      <button id="play"></button>
+      <button class="tb" id="fastBtn" aria-label="快一点">快</button>
+      <div class="speed"><b id="speedB"></b><small id="speedS"></small></div>
+      <input type="range" id="range" min="-300" max="-5" step="1" aria-label="滚动速度，往右更快">
+    </div>
+    <div class="ctl" id="pageCtl" hidden>
+      <button class="tb" id="prevBtn">‹ 上一页</button>
+      <span id="pageLabel"></span>
+      <button class="tb" id="nextBtn">下一页 ›</button>
+    </div>
+  </footer>
+  <div id="countdown" hidden><span></span></div>
+</div>
+
+<div id="draft" hidden>
+  <div class="dwrap">
+    <h2 id="draftTitle">拍照导入</h2>
+    <p class="dhint">按演奏顺序一页一页拍。每拍完一页会回到这里，再点“再拍一页”继续。开启扫描模式时，会自动找到纸边、裁掉桌面、拉正，并去掉阴影变成清楚的黑白谱；没框准可以点“调四角”。谱纸放在颜色较深的桌面上，识别最准。</p>
+    <input id="draftName" aria-label="曲谱名称" placeholder="曲谱名称">
+    <div id="thumbs"></div>
+    <div class="dbar">
+      <label class="btn primary" id="shootBtn" for="cam">拍第一页</label>
+      <label class="btn" for="addPhotos">从相册添加</label>
+      <button class="btn" id="scanBtn" aria-pressed="true">扫描模式：开</button>
+      <span class="spacer"></span>
+      <button class="btn" id="draftCancel">取消</button>
+      <button class="btn primary" id="draftSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<div id="cropper" hidden>
+  <p class="ctop">拖动四个圆点，对准谱纸的四个角</p>
+  <div id="cstage"><div id="cwrap"><img id="cimg" alt="要裁切的照片"><svg id="csvg" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><polygon id="cpoly"/></svg><span class="handle"></span><span class="handle"></span><span class="handle"></span><span class="handle"></span></div></div>
+  <div class="cbot">
+    <button class="tb" id="cFull">用整张</button>
+    <button class="tb" id="cAuto">重新识别</button>
+    <span class="spacer"></span>
+    <button class="tb" id="cCancel">取消</button>
+    <button class="tb go" id="cDone">完成</button>
+  </div>
+</div>
+
+<div id="loading" hidden><div></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const list=$('#list'), emptyEl=$('#empty'), fileInput=$('#file'), library=$('#library');
+const reader=$('#reader'), scrollView=$('#scrollView'), pagesEl=$('#pages'), pageView=$('#pageView'), stage=$('#stage');
+const topHalf=$('#topHalf'), botHalf=$('#botHalf'), seam=$('#seam');
+const titleEl=$('#title'), modeScrollBtn=$('#modeScroll'), modePageBtn=$('#modePage');
+const halfBtn=$('#halfBtn'), invBtn=$('#invBtn'), fsBtn=$('#fsBtn');
+const scrollCtl=$('#scrollCtl'), pageCtl=$('#pageCtl'), playBtn=$('#play');
+const speedB=$('#speedB'), speedS=$('#speedS'), range=$('#range'), pageLabel=$('#pageLabel');
+const progI=$('#progress i'), cdEl=$('#countdown'), loadingEl=$('#loading'), toastEl=$('#toast');
+
+const PDFJS=window.pdfjsLib;
+if(PDFJS){ PDFJS.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; }
+const reduced=window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- UI helpers ---------- */
+let toastT=0;
+function toast(msg){ toastEl.textContent=msg; toastEl.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>toastEl.classList.remove('show'),2800); }
+function busy(msg){ if(!msg){ loadingEl.hidden=true; return; } loadingEl.firstElementChild.textContent=msg; loadingEl.hidden=false; }
+
+/* image URLs: blob: when the page allows it, data: otherwise */
+let blobOK=null;
+async function checkBlob(){
+  if(blobOK!==null) return blobOK;
+  try{
+    const c=document.createElement('canvas'); c.width=2; c.height=2;
+    const b=await new Promise(r=>c.toBlob(r,'image/png')); const u=URL.createObjectURL(b);
+    blobOK=await new Promise(r=>{ const i=new Image(); i.onload=()=>r(true); i.onerror=()=>r(false); i.src=u; });
+    URL.revokeObjectURL(u);
+  }catch(e){ blobOK=false; }
+  return blobOK;
+}
+async function objUrl(blob){
+  if(await checkBlob()) return URL.createObjectURL(blob);
+  return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>rej(r.error); r.readAsDataURL(blob); });
+}
+
+/* ---------- storage (IndexedDB, in-memory fallback) ---------- */
+let dbPromise=null, noDB=false, warned=false;
+const memMeta=new Map(), memData=new Map();
+function openDB(){
+  if(!dbPromise) dbPromise=new Promise(res=>{
+    try{
+      const r=indexedDB.open('puja-sheet-music',1);
+      r.onupgradeneeded=()=>{ const db=r.result;
+        if(!db.objectStoreNames.contains('meta')) db.createObjectStore('meta',{keyPath:'id'});
+        if(!db.objectStoreNames.contains('data')) db.createObjectStore('data',{keyPath:'id'}); };
+      r.onsuccess=()=>res(r.result); r.onerror=()=>res(null); r.onblocked=()=>res(null);
+    }catch(e){ res(null); }
+  });
+  return dbPromise;
+}
+async function idb(name,mode,fn){
+  const db=await openDB(); if(!db) throw new Error('no db');
+  return new Promise((res,rej)=>{
+    try{
+      const t=db.transaction(name,mode); const r=fn(t.objectStore(name));
+      t.oncomplete=()=>res(r?r.result:undefined);
+      t.onerror=()=>rej(t.error); t.onabort=()=>rej(t.error||new Error('abort'));
+    }catch(e){ rej(e); }
+  });
+}
+async function store(name,mode,fn,fallback){
+  if(!noDB){
+    try{ return await idb(name,mode,fn); }
+    catch(e){ noDB=true; if(!warned){ warned=true; toast('这个浏览器无法保存曲谱，关闭页面后需要重新导入。'); } }
+  }
+  return fallback();
+}
+const listMeta=()=>store('meta','readonly',s=>s.getAll(),()=>[...memMeta.values()]);
+const getMeta=id=>store('meta','readonly',s=>s.get(id),()=>memMeta.get(id));
+const getData=id=>store('data','readonly',s=>s.get(id),()=>memData.get(id));
+const putMeta=m=>{ memMeta.set(m.id,m); return store('meta','readwrite',s=>s.put(m),()=>{}); };
+const putData=d=>store('data','readwrite',s=>s.put(d),()=>{ memData.set(d.id,d); });
+async function delScore(id){
+  memMeta.delete(id); memData.delete(id);
+  await store('meta','readwrite',s=>s.delete(id),()=>{});
+  await store('data','readwrite',s=>s.delete(id),()=>{});
+}
+
+/* ---------- library ---------- */
+async function renderList(){
+  const metas=(await listMeta())||[];
+  const ids=new Set(metas.map(m=>m.id));
+  const items=metas.slice();
+  for(const [id,c] of cloudDocs){
+    if(c && !c.deleted && !ids.has(id)) items.push({id,name:c.name||'未命名',pages:c.pages||0,secs:c.secs||40,created:c.created||0,updated:c.updated||0,cloudOnly:true});
+  }
+  items.sort((a,b)=>(b.opened||b.created)-(a.opened||a.created));
+  list.innerHTML='';
+  emptyEl.hidden=items.length>0;
+  for(const m of items){
+    const row=document.createElement('article'); row.className='row';
+    row.innerHTML='<button class="open"><span class="name"></span><span class="meta"></span></button>'+
+      '<button class="ghost add">加页</button><button class="ghost ren">重命名</button><button class="ghost del">删除</button>';
+    const open=row.querySelector('.open'), ren=row.querySelector('.ren'), del=row.querySelector('.del'), add=row.querySelector('.add');
+    row.querySelector('.name').textContent=m.name;
+    const d=new Date(m.created).toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'});
+    let state='';
+    if(m.cloudOnly) state='，在云端，打开时下载';
+    else if(m.syncErr) state='，'+m.syncErr;
+    else if(cloud) state=m.synced&&!m.dirty?'，已同步':'，等待同步';
+    row.querySelector('.meta').textContent=`${m.pages} 页，每页 ${m.secs} 秒，${d}导入${state}`;
+    open.onclick=()=>openScore(m.id);
+    if(m.cloudOnly){ add.hidden=true; ren.hidden=true; }
+    add.onclick=()=>openDraft(m);
+    ren.onclick=()=>{
+      const inp=document.createElement('input'); inp.value=m.name; inp.setAttribute('aria-label','曲谱名称');
+      open.hidden=true; row.insertBefore(inp,open); inp.focus(); inp.select();
+      let done=false;
+      const finish=async save=>{ if(done) return; done=true; const v=inp.value.trim();
+        if(save && v && v!==m.name){ m.name=v; await markDirty(m); } renderList(); };
+      inp.onkeydown=e=>{ if(e.key==='Enter') finish(true); if(e.key==='Escape') finish(false); };
+      inp.onblur=()=>finish(true);
+    };
+    del.onclick=async()=>{
+      if(!del.classList.contains('confirm')){
+        del.classList.add('confirm'); del.textContent=cloud?'从所有设备删除？':'确定删除？';
+        setTimeout(()=>{ if(del.isConnected){ del.classList.remove('confirm'); del.textContent='删除'; } },3000);
+        return;
+      }
+      await deleteEverywhere(m); toast(`已删除“${m.name}”`); renderList();
+    };
+    list.appendChild(row);
+  }
+}
+
+fileInput.addEventListener('change',()=>{ const files=[...fileInput.files]; fileInput.value=''; if(files.length) importFiles(files); });
+document.addEventListener('dragover',e=>{ if(reader.hidden) e.preventDefault(); });
+document.addEventListener('drop',e=>{ if(!reader.hidden) return; e.preventDefault(); const files=[...(e.dataTransfer?e.dataTransfer.files:[])]; if(files.length) importFiles(files); });
+
+function mimeOf(f){
+  if(f.type) return f.type;
+  if(/\.pdf$/i.test(f.name)) return 'application/pdf';
+  if(/\.png$/i.test(f.name)) return 'image/png';
+  if(/\.(jpe?g)$/i.test(f.name)) return 'image/jpeg';
+  if(/\.heic$/i.test(f.name)) return 'image/heic';
+  return '';
+}
+async function importFiles(files){
+  const backup=files.find(f=>/\.json$/i.test(f.name)||f.type==='application/json');
+  if(backup){ restoreBackup(backup); return; }
+  files.sort((a,b)=>a.name.localeCompare(b.name,'zh',{numeric:true}));
+  busy('正在导入…');
+  try{
+    const parts=[]; let pages=0;
+    for(const f of files){
+      const mime=mimeOf(f);
+      if(mime==='application/pdf'){
+        if(!PDFJS) throw new Error('PDF 组件没有载入。请检查网络后刷新页面，或改用照片导入。');
+        const buf=await f.arrayBuffer();
+        const doc=await PDFJS.getDocument({data:new Uint8Array(buf.slice(0))}).promise;
+        pages+=doc.numPages; doc.destroy();
+        parts.push({mime,name:f.name,buf});
+      }else if(mime.startsWith('image/')){
+        const img=await shrinkImage(f); parts.push({mime:img.mime,name:f.name,buf:img.buf}); pages+=1;
+      }
+    }
+    if(!parts.length) throw new Error('没有可用的文件。请选择 PDF 或图片。');
+    const meta=await createScore(files[0].name.replace(/\.[^.]+$/,''),parts,pages);
+    toast(`已导入“${meta.name}”，共 ${pages} 页`);
+  }catch(e){ toast(e && e.message ? e.message : '导入失败，请换一个文件再试。'); }
+  finally{ busy(false); }
+}
+
+async function createScore(name,parts,pages){
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  const meta={id,name,pages,created:Date.now(),updated:Date.now(),secs:40,mode:'scroll',half:true,invert:false,dirty:true};
+  await putData({id,parts}); await putMeta(meta); await renderList(); scheduleSync();
+  return meta;
+}
+function loadImg(url){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(new Error('照片无法读取，请换一张再试。')); i.src=url; }); }
+async function canvasToPart(c){ const blob=await toBlob(c); c.width=0; c.height=0; if(!blob) throw new Error('照片处理失败，请再试一次。'); return {buf:await blob.arrayBuffer(),mime:'image/jpeg'}; }
+/* photos are scaled to 2400px on the long side so long scores don't run the iPad out of memory */
+async function shrinkImage(file){
+  const url=await objUrl(file);
+  try{
+    const im=await loadImg(url); const s=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight));
+    const c=document.createElement('canvas'); c.width=Math.round(im.naturalWidth*s); c.height=Math.round(im.naturalHeight*s);
+    const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height); ctx.drawImage(im,0,0,c.width,c.height);
+    const w=c.width, h=c.height, part=await canvasToPart(c); return {buf:part.buf,mime:part.mime,w,h};
+  }finally{ URL.revokeObjectURL(url); }
+}
+
+/* ---------- photo draft (shoot page by page, optional scan) ---------- */
+const draftEl=$('#draft'), thumbsEl=$('#thumbs'), draftName=$('#draftName'), draftTitle=$('#draftTitle');
+const camInput=$('#cam'), addPhotos=$('#addPhotos'), shootBtn=$('#shootBtn'), draftSave=$('#draftSave'), draftCancel=$('#draftCancel'), scanBtn=$('#scanBtn');
+let draft=[], draftTarget=null;
+let scanOn=true; try{ scanOn=localStorage.getItem('puja-scan')!=='off'; }catch(e){}
+function setScanUI(){ scanBtn.setAttribute('aria-pressed',String(scanOn)); scanBtn.textContent=scanOn?'扫描模式：开':'扫描模式：关'; }
+scanBtn.onclick=()=>{
+  scanOn=!scanOn; try{ localStorage.setItem('puja-scan',scanOn?'on':'off'); }catch(e){}
+  setScanUI(); toast(scanOn?'接下来拍的照片会自动裁边、拉正、变成清楚的黑白谱':'接下来拍的照片保持原样');
+};
+function clearDraft(){ draft.forEach(it=>{ if(it.url) URL.revokeObjectURL(it.url); }); draft=[]; }
+function openDraft(target){
+  clearDraft(); draftTarget=target||null;
+  draftTitle.textContent=draftTarget?`给“${draftTarget.name}”加页`:'拍照导入';
+  draftName.hidden=!!draftTarget;
+  const d=new Date(); draftName.value=`拍照曲谱 ${d.getMonth()+1}月${d.getDate()}日`;
+  draftCancel.textContent='取消'; draftCancel.classList.remove('confirm');
+  setScanUI(); draftEl.hidden=false; draftEl.scrollTop=0; renderThumbs();
+}
+function closeDraft(){ clearDraft(); draftEl.hidden=true; draftTarget=null; }
+
+/* --- image math for scan mode --- */
+function grayOf(d,n){ const g=new Uint8Array(n); for(let i=0,j=0;i<n;i++,j+=4) g[i]=(d[j]*299+d[j+1]*587+d[j+2]*114)/1000; return g; }
+function otsu(g){
+  const hist=new Float64Array(256); for(let i=0;i<g.length;i++) hist[g[i]]++;
+  let sum=0; for(let i=0;i<256;i++) sum+=i*hist[i];
+  let sumB=0,wB=0,best=-1,th=128;
+  for(let t=0;t<256;t++){ wB+=hist[t]; if(!wB) continue; const wF=g.length-wB; if(!wF) break;
+    sumB+=t*hist[t]; const mB=sumB/wB, mF=(sum-sumB)/wF, v=wB*wF*(mB-mF)*(mB-mF); if(v>best){ best=v; th=t; } }
+  return th;
+}
+function morph(m,w,h,dil){
+  const o=new Uint8Array(m.length);
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+    let v=dil?0:1;
+    for(let dy=-1;dy<=1;dy++){ const yy=y+dy; if(yy<0||yy>=h) continue;
+      for(let dx=-1;dx<=1;dx++){ const xx=x+dx; if(xx<0||xx>=w) continue; const q=m[yy*w+xx]; if(dil){ if(q) v=1; } else if(!q) v=0; } }
+    o[y*w+x]=v;
+  }
+  return o;
+}
+function quadArea(p){ let a=0; for(let i=0;i<4;i++){ const [x1,y1]=p[i],[x2,y2]=p[(i+1)%4]; a+=x1*y2-x2*y1; } return Math.abs(a)/2; }
+function dist(a,b){ return Math.hypot(a[0]-b[0],a[1]-b[1]); }
+function orderCorners(p){
+  const s=p.map(q=>q[0]+q[1]), df=p.map(q=>q[0]-q[1]);
+  const tl=p[s.indexOf(Math.min(...s))], br=p[s.indexOf(Math.max(...s))], tr=p[df.indexOf(Math.max(...df))], bl=p[df.indexOf(Math.min(...df))];
+  return new Set([tl,tr,br,bl]).size===4?[tl,tr,br,bl]:p;
+}
+function fullCorners(src){ return [[0,0],[src.w,0],[src.w,src.h],[0,src.h]]; }
+function solve8(A,b){
+  const n=8; for(let i=0;i<n;i++) A[i].push(b[i]);
+  for(let c=0;c<n;c++){
+    let p=c; for(let r=c+1;r<n;r++) if(Math.abs(A[r][c])>Math.abs(A[p][c])) p=r;
+    [A[c],A[p]]=[A[p],A[c]]; const pv=A[c][c]; if(Math.abs(pv)<1e-12) throw new Error('四个角的位置不对，请重新调整。');
+    for(let k=c;k<=n;k++) A[c][k]/=pv;
+    for(let r=0;r<n;r++){ if(r===c) continue; const f=A[r][c]; if(f) for(let k=c;k<=n;k++) A[r][k]-=f*A[c][k]; }
+  }
+  return A.map(r=>r[n]);
+}
+function homography(from,to){
+  const A=[],b=[];
+  for(let i=0;i<4;i++){ const [x,y]=from[i],[u,v]=to[i];
+    A.push([x,y,1,0,0,0,-u*x,-u*y]); b.push(u); A.push([0,0,0,x,y,1,-v*x,-v*y]); b.push(v); }
+  return solve8(A,b).concat(1);
+}
+async function srcImage(src){ const url=await objUrl(new Blob([src.buf],{type:src.mime})); try{ return await loadImg(url); } finally{ URL.revokeObjectURL(url); } }
+
+/* finds the sheet of paper: largest bright region, then its four extreme corners */
+async function detectCorners(src){
+  try{
+    const im=await srcImage(src);
+    const sc=400/Math.max(src.w,src.h), w=Math.max(8,Math.round(src.w*sc)), h=Math.max(8,Math.round(src.h*sc));
+    const c=document.createElement('canvas'); c.width=w; c.height=h; const ctx=c.getContext('2d'); ctx.drawImage(im,0,0,w,h);
+    const n=w*h, g=grayOf(ctx.getImageData(0,0,w,h).data,n); c.width=0; c.height=0;
+    const th=otsu(g); let m=new Uint8Array(n); for(let i=0;i<n;i++) m[i]=g[i]>th?1:0;
+    m=morph(m,w,h,true); m=morph(m,w,h,true); m=morph(m,w,h,false); m=morph(m,w,h,false);
+    const lab=new Int32Array(n), stack=new Int32Array(n); let id=0,best=0,bestId=0;
+    for(let i=0;i<n;i++){
+      if(!m[i]||lab[i]) continue; id++; let sp=0,cnt=0; stack[sp++]=i; lab[i]=id;
+      while(sp){ const p=stack[--sp]; cnt++; const x=p%w;
+        if(x>0&&m[p-1]&&!lab[p-1]){ lab[p-1]=id; stack[sp++]=p-1; }
+        if(x<w-1&&m[p+1]&&!lab[p+1]){ lab[p+1]=id; stack[sp++]=p+1; }
+        if(p>=w&&m[p-w]&&!lab[p-w]){ lab[p-w]=id; stack[sp++]=p-w; }
+        if(p<n-w&&m[p+w]&&!lab[p+w]){ lab[p+w]=id; stack[sp++]=p+w; } }
+      if(cnt>best){ best=cnt; bestId=id; }
+    }
+    if(best<n*0.15) return null;
+    let tl=[0,0,Infinity], br=[0,0,-Infinity], tr=[0,0,-Infinity], bl=[0,0,Infinity];
+    for(let p=0;p<n;p++){ if(lab[p]!==bestId) continue; const x=p%w, y=(p/w)|0, s1=x+y, s2=x-y;
+      if(s1<tl[2]) tl=[x,y,s1]; if(s1>br[2]) br=[x,y,s1]; if(s2>tr[2]) tr=[x,y,s2]; if(s2<bl[2]) bl=[x,y,s2]; }
+    const pts=[tl,tr,br,bl].map(q=>[Math.min(src.w,Math.max(0,(q[0]+0.5)/sc)),Math.min(src.h,Math.max(0,(q[1]+0.5)/sc))]);
+    const a=quadArea(pts), full=src.w*src.h;
+    if(a<full*0.2||a>full*0.96) return null;
+    return pts;
+  }catch(e){ return null; }
+}
+
+/* crop + straighten + remove shadows, output a clean grayscale page */
+async function scanImage(src,corners){
+  const im=await srcImage(src); const sw=src.w, sh=src.h;
+  const c=document.createElement('canvas'); c.width=sw; c.height=sh; const ctx=c.getContext('2d');
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,sw,sh); ctx.drawImage(im,0,0,sw,sh);
+  const g=grayOf(ctx.getImageData(0,0,sw,sh).data,sw*sh);
+  const q=orderCorners(corners||fullCorners(src));
+  let W=Math.round(Math.max(dist(q[0],q[1]),dist(q[3],q[2]))), H=Math.round(Math.max(dist(q[0],q[3]),dist(q[1],q[2])));
+  const lim=Math.min(1,2400/Math.max(W,H)); W=Math.max(8,Math.round(W*lim)); H=Math.max(8,Math.round(H*lim));
+  const M=homography([[0,0],[W,0],[W,H],[0,H]],q);
+  const o=new Uint8Array(W*H), mx=sw-1.001, my=sh-1.001;
+  for(let y=0;y<H;y++){ const Y=y+0.5;
+    for(let x=0;x<W;x++){ const X=x+0.5, den=M[6]*X+M[7]*Y+1;
+      let sx=(M[0]*X+M[1]*Y+M[2])/den-0.5, sy=(M[3]*X+M[4]*Y+M[5])/den-0.5;
+      if(sx<0) sx=0; else if(sx>mx) sx=mx; if(sy<0) sy=0; else if(sy>my) sy=my;
+      const x0=sx|0, y0=sy|0, fx=sx-x0, fy=sy-y0, i0=y0*sw+x0;
+      const a=g[i0], b=g[i0+1], cc=g[i0+sw], dd=g[i0+sw+1];
+      o[y*W+x]=(a+(b-a)*fx)*(1-fy)+(cc+(dd-cc)*fx)*fy; } }
+  /* paper brightness map: block max, then 3x3 max, then 3x3 mean */
+  const B=Math.max(16,Math.round(Math.max(W,H)/48)), gw=Math.ceil(W/B), gh=Math.ceil(H/B);
+  const bg=new Float32Array(gw*gh);
+  for(let y=0;y<H;y++){ const r=((y/B)|0)*gw; for(let x=0;x<W;x++){ const k=r+((x/B)|0), v=o[y*W+x]; if(v>bg[k]) bg[k]=v; } }
+  const pass=(src2,fn)=>{ const out=new Float32Array(gw*gh);
+    for(let y=0;y<gh;y++) for(let x=0;x<gw;x++){ const vals=[];
+      for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ const yy=y+dy, xx=x+dx; if(yy>=0&&yy<gh&&xx>=0&&xx<gw) vals.push(src2[yy*gw+xx]); }
+      out[y*gw+x]=fn(vals); } return out; };
+  const bgs=pass(pass(bg,v=>Math.max(...v)),v=>v.reduce((s,t)=>s+t,0)/v.length);
+  c.width=W; c.height=H; const img=ctx.createImageData(W,H), d=img.data;
+  for(let y=0;y<H;y++){
+    let fy=(y+0.5)/B-0.5; if(fy<0) fy=0; if(fy>gh-1) fy=gh-1; const y0=fy|0, y1=Math.min(y0+1,gh-1), ty=fy-y0;
+    for(let x=0;x<W;x++){
+      let fx=(x+0.5)/B-0.5; if(fx<0) fx=0; if(fx>gw-1) fx=gw-1; const x0=fx|0, x1=Math.min(x0+1,gw-1), tx=fx-x0;
+      const top=bgs[y0*gw+x0]+(bgs[y0*gw+x1]-bgs[y0*gw+x0])*tx, bot=bgs[y1*gw+x0]+(bgs[y1*gw+x1]-bgs[y1*gw+x0])*tx;
+      const bgv=Math.max(60,top+(bot-top)*ty), r=o[y*W+x]/bgv;
+      let v=(r-0.45)/0.43; v=v<0?0:v>1?1:v; v=255*v*v*(3-2*v);
+      const j=(y*W+x)*4; d[j]=d[j+1]=d[j+2]=v; d[j+3]=255;
+    } }
+  ctx.putImageData(img,0,0);
+  return await canvasToPart(c);
+}
+async function rotateSrc(src){
+  const im=await srcImage(src);
+  const c=document.createElement('canvas'); c.width=src.h; c.height=src.w; const ctx=c.getContext('2d');
+  ctx.translate(c.width,0); ctx.rotate(Math.PI/2); ctx.drawImage(im,0,0,src.w,src.h);
+  const w=c.width, h=c.height, part=await canvasToPart(c); return {buf:part.buf,mime:part.mime,w,h};
+}
+async function processItem(it){
+  let out;
+  if(it.scan){
+    try{ if(it.corners===undefined) it.corners=await detectCorners(it.src); out=await scanImage(it.src,it.corners); }
+    catch(e){ toast('这张没扫描成功，先保留原图。'); it.scan=false; }
+  }
+  if(!out) out={buf:it.src.buf,mime:it.src.mime};
+  if(it.url) URL.revokeObjectURL(it.url);
+  it.out=out; it.url=await objUrl(new Blob([out.buf],{type:out.mime}));
+}
+
+function renderThumbs(){
+  thumbsEl.innerHTML='';
+  if(!draft.length){ const e=document.createElement('p'); e.className='dempty'; e.textContent='还没有照片。点下面的“拍第一页”开始。'; thumbsEl.appendChild(e); }
+  draft.forEach((it,i)=>{
+    const f=document.createElement('figure'); f.className='thumb';
+    f.innerHTML='<img alt=""><figcaption><b></b><button class="ghost" data-a="up">前移</button><button class="ghost" data-a="down">后移</button>'+
+      '<button class="ghost" data-a="rot">旋转</button><button class="ghost" data-a="crop">调四角</button><button class="ghost" data-a="mode"></button><button class="ghost" data-a="del">删除</button></figcaption>';
+    const im=f.querySelector('img'); im.src=it.url; im.alt=`第 ${i+1} 页`;
+    f.querySelector('b').textContent=`第 ${i+1} 页`+(it.scan?'（已扫描）':'（原图）');
+    f.querySelector('[data-a="up"]').disabled=i===0;
+    f.querySelector('[data-a="down"]').disabled=i===draft.length-1;
+    f.querySelector('[data-a="mode"]').textContent=it.scan?'用原图':'扫描';
+    f.querySelector('figcaption').onclick=e=>{ const b=e.target.closest('button'); if(b && !b.disabled) thumbAction(i,b.dataset.a); };
+    thumbsEl.appendChild(f);
+  });
+  shootBtn.textContent=draft.length?'再拍一页':'拍第一页';
+  draftSave.textContent=draft.length?`保存（${draft.length} 页）`:'保存';
+  draftSave.disabled=!draft.length;
+}
+async function thumbAction(i,a){
+  const it=draft[i];
+  if(a==='up'){ [draft[i-1],draft[i]]=[draft[i],draft[i-1]]; }
+  else if(a==='down'){ [draft[i+1],draft[i]]=[draft[i],draft[i+1]]; }
+  else if(a==='del'){ if(it.url) URL.revokeObjectURL(it.url); draft.splice(i,1); }
+  else if(a==='crop'){ openCropper(it); return; }
+  else{
+    busy(a==='rot'?'正在旋转…':'正在处理…');
+    try{
+      if(a==='rot'){ it.src=await rotateSrc(it.src); it.corners=undefined; }
+      else it.scan=!it.scan;
+      await processItem(it);
+    }catch(e){ toast(e.message||'处理失败'); }
+    finally{ busy(false); }
+  }
+  renderThumbs();
+}
+async function addDraftFiles(files){
+  try{
+    for(let k=0;k<files.length;k++){
+      busy(files.length>1?`正在处理第 ${k+1} / ${files.length} 张…`:(scanOn?'正在扫描…':'正在处理照片…'));
+      const f=files[k]; const src=await shrinkImage(f);
+      const it={name:f.name||'photo.jpg',src,scan:scanOn,corners:undefined};
+      await processItem(it); draft.push(it);
+    }
+  }catch(e){ toast(e.message||'照片处理失败'); }
+  finally{ busy(false); renderThumbs(); requestAnimationFrame(()=>{ draftEl.scrollTop=draftEl.scrollHeight; }); }
+}
+camInput.addEventListener('change',()=>{ const fs=[...camInput.files]; camInput.value=''; if(fs.length) addDraftFiles(fs); });
+addPhotos.addEventListener('change',()=>{ const fs=[...addPhotos.files]; addPhotos.value=''; if(!fs.length) return;
+  if(draftEl.hidden) openDraft(null);
+  addDraftFiles(fs.sort((a,b)=>a.name.localeCompare(b.name,'zh',{numeric:true}))); });
+/* labels open the camera natively (iPad ignores scripted clicks on file inputs in some views) */
+$('#camBtn').addEventListener('click',()=>{ if(draftEl.hidden) openDraft(null); });
+draftCancel.onclick=()=>{
+  if(draft.length && !draftCancel.classList.contains('confirm')){
+    draftCancel.classList.add('confirm'); draftCancel.textContent=`放弃这 ${draft.length} 页？`;
+    setTimeout(()=>{ draftCancel.classList.remove('confirm'); draftCancel.textContent='取消'; },3000);
+    return;
+  }
+  closeDraft();
+};
+draftSave.onclick=async()=>{
+  if(!draft.length) return;
+  busy('正在保存…');
+  try{
+    const parts=draft.map(it=>({mime:it.out.mime,name:it.name,buf:it.out.buf}));
+    if(draftTarget){
+      const meta=await getMeta(draftTarget.id), data=await getData(draftTarget.id);
+      if(!meta||!data) throw new Error('找不到原来的曲谱，请重新导入。');
+      data.parts=data.parts.concat(parts); meta.pages+=parts.length;
+      await putData(data); await markDirty(meta);
+      toast(`已给“${meta.name}”加了 ${parts.length} 页`);
+    }else{
+      const name=draftName.value.trim()||'拍照曲谱';
+      await createScore(name,parts,parts.length);
+      toast(`已保存“${name}”，共 ${parts.length} 页`);
+    }
+    closeDraft(); renderList();
+  }catch(e){ toast(e.message||'保存失败，请再试一次。'); }
+  finally{ busy(false); }
+};
+
+/* --- corner editor --- */
+const cropper=$('#cropper'), cstage=$('#cstage'), cwrap=$('#cwrap'), cimg=$('#cimg'), csvg=$('#csvg'), cpoly=$('#cpoly');
+const handles=[...cwrap.querySelectorAll('.handle')];
+let cropItem=null, cropPts=null, cropUrl=null;
+async function openCropper(it){
+  cropItem=it; cropPts=orderCorners((it.corners||fullCorners(it.src)).map(p=>p.slice()));
+  cropUrl=await objUrl(new Blob([it.src.buf],{type:it.src.mime}));
+  cimg.src=cropUrl; csvg.setAttribute('viewBox',`0 0 ${it.src.w} ${it.src.h}`);
+  cropper.hidden=false; layoutCropper(); drawCrop();
+}
+function layoutCropper(){
+  if(!cropItem) return;
+  const W=cstage.clientWidth-48, H=cstage.clientHeight-48, s=Math.min(W/cropItem.src.w,H/cropItem.src.h);
+  const w=cropItem.src.w*s, h=cropItem.src.h*s;
+  cwrap.style.width=w+'px'; cwrap.style.height=h+'px';
+  cwrap.style.left=(cstage.clientWidth-w)/2+'px'; cwrap.style.top=(cstage.clientHeight-h)/2+'px';
+}
+function drawCrop(){
+  cpoly.setAttribute('points',cropPts.map(p=>p[0]+','+p[1]).join(' '));
+  handles.forEach((h,i)=>{ h.style.left=(cropPts[i][0]/cropItem.src.w*100)+'%'; h.style.top=(cropPts[i][1]/cropItem.src.h*100)+'%'; });
+}
+function closeCropper(){ cropper.hidden=true; if(cropUrl) URL.revokeObjectURL(cropUrl); cropUrl=null; cropItem=null; cimg.removeAttribute('src'); }
+handles.forEach((h,i)=>{
+  h.addEventListener('pointerdown',e=>{ e.preventDefault(); try{ h.setPointerCapture(e.pointerId); }catch(_){} h.classList.add('drag'); });
+  h.addEventListener('pointermove',e=>{
+    if(!h.classList.contains('drag')||!cropItem) return;
+    const r=cwrap.getBoundingClientRect();
+    cropPts[i]=[Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*cropItem.src.w, Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))*cropItem.src.h];
+    drawCrop();
+  });
+  const end=e=>{ h.classList.remove('drag'); try{ h.releasePointerCapture(e.pointerId); }catch(_){} };
+  h.addEventListener('pointerup',end); h.addEventListener('pointercancel',end);
+});
+$('#cFull').onclick=()=>{ cropPts=fullCorners(cropItem.src); drawCrop(); };
+$('#cAuto').onclick=async()=>{ busy('正在识别谱纸…'); const p=await detectCorners(cropItem.src); busy(false);
+  if(!p) toast('没找到清楚的纸边，请手动拖动四个角。'); cropPts=p||fullCorners(cropItem.src); drawCrop(); };
+$('#cCancel').onclick=closeCropper;
+$('#cDone').onclick=async()=>{
+  const it=cropItem; if(!it) return;
+  if(quadArea(orderCorners(cropPts))<it.src.w*it.src.h*0.02){ toast('框得太小了，请把四个角拉开一些。'); return; }
+  it.corners=orderCorners(cropPts); it.scan=true; closeCropper();
+  busy('正在扫描…'); try{ await processItem(it); } finally{ busy(false); renderThumbs(); }
+};
+window.addEventListener('resize',()=>{ if(!cropper.hidden){ layoutCropper(); drawCrop(); } });
+
+/* ---------- cloud sync through the person's Claude account ---------- */
+const ASSET_TYPES=['application/pdf','image/jpeg','image/png','image/webp','image/gif'];
+const syncStatus=$('#syncStatus'), syncNowBtn=$('#syncNow'), backupBtn=$('#backupBtn'), restoreFile=$('#restoreFile');
+let cloud=null, cloudDocs=new Map(), cloudReady=false, syncing=false, syncAgain=false, syncT=0, downloads=null;
+function setSync(t){ syncStatus.textContent=t; }
+function assetKey(parts){ return (parts||[]).map(p=>p.asset||'').join(','); }
+async function markDirty(m){ m.updated=Date.now(); m.dirty=true; await putMeta(m); scheduleSync(); }
+function scheduleSync(ms){ clearTimeout(syncT); syncT=setTimeout(pushLocal,ms==null?1500:ms); }
+
+async function initCloud(){
+  const C=window.claude;
+  if(!C || typeof C.use!=='function'){
+    /* standalone copy (e.g. GitHub Pages): plain browser download for backups */
+    downloads={save:({filename,data})=>{
+      const a=document.createElement('a'); a.href=URL.createObjectURL(data); a.download=filename;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+      return Promise.resolve({status:'saved'}); }};
+    backupBtn.hidden=false;
+    setSync('这是独立版，没有云同步，曲谱保存在这台设备上。要搬曲谱：在原来的设备点“下载备份文件”，再到这里点“从备份恢复”。');
+    return;
+  }
+  setSync('正在连接云同步…');
+  let db=null,user=null,assets=null;
+  try{ [db,user,assets,downloads]=await Promise.all([C.use('db'),C.use('user'),C.use('assets'),C.use('downloads')]); }catch(e){}
+  backupBtn.hidden=!downloads;
+  const uid=user?await user.id():null;
+  if(!db||!uid){ setSync('云同步在这里不可用（需要登录 Claude 账号）。曲谱仍保存在本机，可以用备份文件转移。'); return; }
+  cloud={db,assets,col:db.collection('data/users/'+uid)};
+  const timer=setTimeout(()=>{ if(!cloudReady) setSync('暂时连不上云端，曲谱先保存在本机，连上后会自动同步。'); },10000);
+  cloud.col.onSnapshot(snap=>{
+    if(!snap.metadata.fromCache) clearTimeout(timer);
+    cloudDocs=new Map(snap.docs.map(d=>[d.id,d.data()]));
+    const first=!cloudReady; cloudReady=true;
+    applyCloud().then(()=>{ if(first) scheduleSync(200); });
+  },err=>{ clearTimeout(timer); cloud=null; syncNowBtn.hidden=true; setSync('云同步中断了。重新打开这个页面会再连接；曲谱仍保存在本机。'); renderList(); });
+  syncNowBtn.hidden=false;
+}
+
+/* bring other devices' changes in (no cloud writes here) */
+async function applyCloud(){
+  const metas=await listMeta(); const local=new Map(metas.map(m=>[m.id,m]));
+  for(const [id,c] of cloudDocs){
+    const m=local.get(id); if(!c||!m) continue;
+    if(c.deleted){ if(!cur||cur.id!==id) await delScore(id); continue; }
+    if(!m.dirty && (c.updated||0)>(m.updated||0)){
+      Object.assign(m,{name:c.name,secs:c.secs,mode:c.mode,half:c.half,invert:c.invert,pages:c.pages,updated:c.updated,synced:true});
+      if(assetKey(c.parts)!==m.assetKey) m.stale=true;
+      await putMeta(m);
+    }
+  }
+  await renderList(); updateSyncSummary();
+}
+async function updateSyncSummary(){
+  if(!cloud||syncing) return;
+  const metas=await listMeta();
+  const waiting=metas.filter(m=>!(m.synced&&!m.dirty)&&!m.syncErr).length;
+  const errs=metas.filter(m=>m.syncErr).length;
+  const total=[...cloudDocs.values()].filter(c=>c&&!c.deleted).length;
+  let t=`云同步已开启：云端有 ${total} 份曲谱。`;
+  if(waiting) t+=` ${waiting} 份等待同步。`;
+  if(errs) t+=` ${errs} 份无法同步。`;
+  if(!waiting&&!errs) t+=' 全部已同步。';
+  setSync(t);
+}
+
+/* send this device's new or changed scores up */
+async function pushLocal(){
+  if(!cloud||!cloudReady) return;
+  if(syncing){ syncAgain=true; return; }
+  syncing=true;
+  try{
+    const metas=await listMeta();
+    for(const m of metas){
+      const c=cloudDocs.get(m.id);
+      if(c && c.deleted) continue;
+      if(m.synced && !m.dirty && c) continue;
+      if(m.syncErr && !m.dirty) continue;
+      try{
+        const data=await getData(m.id); if(!data) continue;
+        let changed=false;
+        for(let i=0;i<data.parts.length;i++){
+          const p=data.parts[i]; if(p.asset) continue;
+          if(!cloud.assets) throw {code:'no_assets'};
+          setSync(`正在上传“${m.name}”（${i+1} / ${data.parts.length}）…`);
+          if(!ASSET_TYPES.includes(p.mime)){
+            if(!p.mime.startsWith('image/')) throw {code:'unsupported_type'};
+            const s=await shrinkImage(new Blob([p.buf],{type:p.mime})); p.buf=s.buf; p.mime=s.mime;
+          }
+          let r;
+          try{ r=await cloud.assets.upload(new Blob([p.buf],{type:p.mime}),{type:p.mime}); }
+          catch(e){ if(e&&e.code==='store_unavailable'){ await new Promise(z=>setTimeout(z,1500)); r=await cloud.assets.upload(new Blob([p.buf],{type:p.mime}),{type:p.mime}); } else throw e; }
+          p.asset=r.id; changed=true;
+          await putData(data);
+        }
+        const doc={name:m.name,pages:m.pages,created:m.created,secs:m.secs,mode:m.mode||'scroll',half:m.half!==false,invert:!!m.invert,
+          updated:m.updated||m.created,parts:data.parts.map(p=>({asset:p.asset,mime:p.mime,name:p.name||''}))};
+        await cloud.col.doc(m.id).set(doc);
+        m.synced=true; m.dirty=false; m.stale=false; m.assetKey=assetKey(data.parts); delete m.syncErr;
+        if(cur && cur.id===m.id){ cur.synced=true; cur.dirty=false; cur.assetKey=m.assetKey; }
+        await putMeta(m);
+      }catch(e){
+        const code=e&&e.code;
+        if(code==='too_large') m.syncErr='文件超过 20MB，无法同步';
+        else if(code==='quota_or_state'||code==='quota_exceeded') m.syncErr='云端空间已满，无法同步';
+        else if(code==='no_assets') m.syncErr='这个账号不能上传文件';
+        else if(code==='unsupported_type') m.syncErr='文件格式无法同步';
+        else { setSync('同步时网络出了问题，稍后会再试。'); scheduleSync(30000); break; }
+        await putMeta(m);
+      }
+    }
+  }finally{
+    syncing=false;
+    await renderList(); updateSyncSummary();
+    if(syncAgain){ syncAgain=false; scheduleSync(500); }
+  }
+}
+
+async function pullScore(id,c,old){
+  const parts=[];
+  for(let i=0;i<c.parts.length;i++){
+    busy(`正在从云端下载（${i+1} / ${c.parts.length}）…`);
+    const p=c.parts[i]; const r=await fetch('/_blob/'+p.asset);
+    if(!r.ok) throw new Error('云端找不到这份曲谱的文件');
+    parts.push({mime:p.mime,name:p.name,asset:p.asset,buf:await r.arrayBuffer()});
+  }
+  const meta=Object.assign({},old||{},{id,name:c.name,pages:c.pages,created:c.created,secs:c.secs||40,mode:c.mode||'scroll',
+    half:c.half!==false,invert:!!c.invert,updated:c.updated||Date.now(),synced:true,dirty:false,stale:false,assetKey:assetKey(parts)});
+  const data={id,parts}; await putData(data); await putMeta(meta);
+  return {meta,data};
+}
+
+async function deleteEverywhere(m){
+  await delScore(m.id);
+  const c=cloudDocs.get(m.id);
+  if(cloud && c && !c.deleted){
+    try{
+      await cloud.col.doc(m.id).set({deleted:true,updated:Date.now()});
+      if(cloud.assets) for(const p of (c.parts||[])){ try{ await cloud.assets.delete(p.asset); }catch(e){} }
+    }catch(e){ toast('云端没删成功，请稍后再删一次。'); }
+  }
+}
+syncNowBtn.onclick=()=>{ setSync('正在同步…'); pushLocal(); };
+
+/* ---------- backup file ---------- */
+function b64Of(buf){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]||''); r.onerror=()=>rej(r.error); r.readAsDataURL(new Blob([buf])); }); }
+function bufOf(b64){ const s=atob(b64), u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u.buffer; }
+backupBtn.onclick=async()=>{
+  if(!downloads) return;
+  const metas=await listMeta();
+  if(!metas.length){ toast('这台设备上还没有曲谱可以备份。'); return; }
+  busy('正在打包备份…');
+  try{
+    const pieces=['{"app":"puja","version":1,"exported":'+Date.now()+',"scores":['];
+    for(let k=0;k<metas.length;k++){
+      const m=metas[k], data=await getData(m.id); if(!data) continue;
+      const parts=[]; for(const p of data.parts) parts.push({mime:p.mime,name:p.name||'',b64:await b64Of(p.buf)});
+      const meta={id:m.id,name:m.name,pages:m.pages,created:m.created,secs:m.secs,mode:m.mode,half:m.half!==false,invert:!!m.invert,updated:m.updated||m.created};
+      pieces.push((pieces.length>1?',':'')+JSON.stringify({meta,parts}));
+    }
+    pieces.push(']}');
+    const d=new Date(), stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    busy(false);
+    await downloads.save({filename:`谱架备份-${stamp}.json`,data:new Blob(pieces,{type:'application/json'})});
+    toast('备份文件已保存');
+  }catch(e){
+    busy(false);
+    const code=e&&e.code;
+    if(code==='declined') return;
+    toast(code==='host_unavailable'?'这个 App 不能保存文件，请在浏览器里打开这个页面再备份。':'备份没有保存成功，请再试一次。');
+  }
+};
+restoreFile.addEventListener('change',()=>{ const f=restoreFile.files[0]; restoreFile.value=''; if(f) restoreBackup(f); });
+async function restoreBackup(f){
+  busy('正在读取备份…');
+  try{
+    if(/\.(pdf|jpe?g|png|heic|webp|gif)$/i.test(f.name)) throw new Error('这是曲谱文件，不是备份。请用上面的“导入曲谱”。');
+    let j;
+    try{ j=JSON.parse(await f.text()); }catch(_){ throw new Error('备份文件读不出来，可能没有完整传过来。请重新传一次。'); }
+    if(!j||j.app!=='puja'||!Array.isArray(j.scores)) throw new Error('这不是谱架的备份文件。');
+    const have=new Set((await listMeta()).map(m=>m.id)); let added=0, skipped=0;
+    for(const s of j.scores){
+      if(!s||!s.meta||!Array.isArray(s.parts)) continue;
+      let rid=String(s.meta.id); const cd=cloudDocs.get(rid);
+      if(have.has(rid)||(cd&&!cd.deleted)){ skipped++; continue; }
+      if(cd&&cd.deleted) rid=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+      const parts=s.parts.map(p=>({mime:String(p.mime||''),name:String(p.name||''),buf:bufOf(String(p.b64||''))}));
+      const meta={id:rid,name:String(s.meta.name||'未命名'),pages:Number(s.meta.pages)||parts.length,created:Number(s.meta.created)||Date.now(),
+        secs:Number(s.meta.secs)||40,mode:s.meta.mode==='page'?'page':'scroll',half:s.meta.half!==false,invert:!!s.meta.invert,updated:Date.now(),dirty:true};
+      await putData({id:meta.id,parts}); await putMeta(meta); added++;
+    }
+    await renderList(); scheduleSync(300);
+    toast(`已恢复 ${added} 份曲谱`+(skipped?`，${skipped} 份本机已有，跳过`:''));
+  }catch(e){ toast(e&&e.message?e.message:'备份文件读取失败。'); }
+  finally{ busy(false); }
+}
+
+/* ---------- rendering pages ---------- */
+let cur=null, pages=[], mode='scroll', step=0;
+
+function toBlob(c){ return new Promise(res=>{ try{ c.toBlob(b=>res(b),'image/jpeg',0.92); }catch(e){ res(null); } }); }
+async function renderParts(parts,onProg){
+  const out=[]; let done=0; const n=cur.pages;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const targetW=Math.min(2000,Math.round(Math.max(screen.width,screen.height)*dpr));
+  for(const p of parts){
+    if(p.mime==='application/pdf'){
+      if(!PDFJS) throw new Error('PDF 组件没有载入，请检查网络后刷新页面。');
+      const doc=await PDFJS.getDocument({data:new Uint8Array(p.buf.slice(0))}).promise;
+      for(let i=1;i<=doc.numPages;i++){
+        const page=await doc.getPage(i);
+        const v1=page.getViewport({scale:1});
+        let scale=targetW/v1.width;
+        scale=Math.min(scale,Math.sqrt(15e6/(v1.width*v1.height)));
+        const vp=page.getViewport({scale});
+        const c=document.createElement('canvas'); c.width=Math.floor(vp.width); c.height=Math.floor(vp.height);
+        const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
+        await page.render({canvasContext:ctx,viewport:vp}).promise;
+        const blob=await toBlob(c);
+        const url=blob?await objUrl(blob):c.toDataURL('image/jpeg',0.9);
+        out.push({url,w:c.width,h:c.height});
+        c.width=0; c.height=0; page.cleanup(); onProg(++done,n);
+      }
+      doc.destroy();
+    }else{
+      const url=await objUrl(new Blob([p.buf],{type:p.mime}));
+      const dim=await new Promise((res,rej)=>{ const im=new Image();
+        im.onload=()=>res({w:im.naturalWidth,h:im.naturalHeight});
+        im.onerror=()=>rej(new Error(`“${p.name}”无法显示`)); im.src=url; });
+      out.push({url,w:dim.w,h:dim.h}); onProg(++done,n);
+    }
+  }
+  return out;
+}
+
+async function openScore(id){
+  let meta=await getMeta(id), data=await getData(id);
+  const c=cloudDocs.get(id);
+  if((!meta||!data||(meta.stale&&!meta.dirty)) && cloud && c && !c.deleted && Array.isArray(c.parts)){
+    try{ ({meta,data}=await pullScore(id,c,meta)); }
+    catch(e){ busy(false); toast('从云端下载失败：'+(e&&e.message?e.message:'请检查网络')); if(!meta||!data) return; }
+    busy(false);
+  }
+  if(!meta||!data){ toast('找不到这份曲谱的数据，请重新导入。'); return; }
+  cur=meta; cur.opened=Date.now(); putMeta(cur);
+  library.hidden=true; reader.hidden=false; titleEl.textContent=cur.name;
+  reader.classList.toggle('invert',!!cur.invert); invBtn.setAttribute('aria-pressed',String(!!cur.invert));
+  halfBtn.setAttribute('aria-pressed',String(cur.half!==false));
+  busy('正在载入曲谱…');
+  try{ pages=await renderParts(data.parts,(i,n)=>busy(`正在载入第 ${i} / ${n} 页…`)); }
+  catch(e){ busy(false); toast('载入失败：'+(e&&e.message?e.message:e)); closeReader(); return; }
+  busy(false);
+  if(cur.pages!==pages.length){ cur.pages=pages.length; putMeta(cur); }
+  pagesEl.innerHTML='';
+  pages.forEach((p,i)=>{ const im=new Image(); im.alt=`第 ${i+1} 页`; im.draggable=false;
+    im.style.aspectRatio=`${p.w} / ${p.h}`; im.src=p.url; pagesEl.appendChild(im); });
+  step=0; scrollView.scrollTop=0; pos=0;
+  applyMode(cur.mode==='page'?'page':'scroll');
+  updateSpeedUI(); setPlayUI(); showBars(); requestWake();
+  try{ reader.focus({preventScroll:true}); }catch(e){}
+}
+
+function closeReader(){
+  pauseScroll(); clearTimeout(saveT); if(cur) putMeta(cur);
+  pages.forEach(p=>{ if(p.url.startsWith('blob:')) URL.revokeObjectURL(p.url); });
+  pages=[]; pagesEl.innerHTML='';
+  topHalf.firstElementChild.removeAttribute('src'); botHalf.firstElementChild.removeAttribute('src');
+  reader.hidden=true; library.hidden=false; releaseWake(); cur=null; renderList();
+}
+
+let saveT=0;
+function saveSoon(){ clearTimeout(saveT); const m=cur; saveT=setTimeout(()=>{ if(m) markDirty(m); },600); }
+
+/* ---------- mode switching ---------- */
+function applyMode(m){
+  mode=m; if(cur) cur.mode=m;
+  const isScroll=m==='scroll';
+  scrollView.hidden=!isScroll; pageView.hidden=isScroll;
+  scrollCtl.hidden=!isScroll; pageCtl.hidden=isScroll; halfBtn.hidden=isScroll;
+  modeScrollBtn.setAttribute('aria-pressed',String(isScroll)); modePageBtn.setAttribute('aria-pressed',String(!isScroll));
+  if(isScroll) updateProgress(); else renderStage();
+}
+function setMode(m){
+  if(m===mode) return;
+  if(m==='page'){ pauseScroll(); const idx=pageAtScroll(); step=isHalf()?idx*2:idx; applyMode('page'); }
+  else { const idx=halves()[1]; applyMode('scroll'); scrollToPage(idx); }
+  saveSoon();
+}
+function pageAtScroll(){
+  const imgs=pagesEl.children; const y=scrollView.scrollTop+scrollView.clientHeight*0.15; let idx=0;
+  for(let i=0;i<imgs.length;i++){ if(imgs[i].offsetTop<=y) idx=i; else break; }
+  return idx;
+}
+function scrollToPage(i){
+  const im=pagesEl.children[i]; if(!im) return;
+  const padTop=parseFloat(getComputedStyle(scrollView).paddingTop)||0;
+  scrollView.scrollTop=Math.max(0,im.offsetTop-padTop); pos=scrollView.scrollTop; updateProgress();
+}
+
+/* ---------- scroll mode ---------- */
+let playing=false, counting=false, raf=0, lastT=0, pos=0, spd=0, cdTimer=0;
+let touching=false, touchT=0, ratio=0;
+const PLAY='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5v13l11-6.5z" fill="currentColor"/></svg>';
+const PAUSE='<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="3.5" width="4" height="13" rx="1" fill="currentColor"/><rect x="11.5" y="3.5" width="4" height="13" rx="1" fill="currentColor"/></svg>';
+
+function speed(){
+  const imgs=pagesEl.children; if(!imgs.length||!cur) return 0;
+  let h=0; for(const im of imgs) h+=im.getBoundingClientRect().height;
+  return (h/imgs.length)/cur.secs;
+}
+function setPlayUI(){ playBtn.innerHTML=(playing||counting)?PAUSE+'暂停':PLAY+'开始'; }
+function fmtDur(s){ s=Math.round(s); const m=Math.floor(s/60), r=s%60; return m?(r?`${m} 分 ${r} 秒`:`${m} 分钟`):`${r} 秒`; }
+function updateSpeedUI(){
+  if(!cur) return;
+  speedB.textContent=`每页 ${cur.secs} 秒`;
+  speedS.textContent=`全曲约 ${fmtDur(cur.secs*Math.max(1,pages.length))}`;
+  range.value=String(-cur.secs);
+}
+function setSecs(v){ cur.secs=Math.max(5,Math.min(300,Math.round(v))); updateSpeedUI(); spd=speed(); saveSoon(); }
+
+function frame(t){
+  if(!playing) return;
+  const dt=lastT?Math.min(0.1,(t-lastT)/1000):0; lastT=t;
+  const max=scrollView.scrollHeight-scrollView.clientHeight;
+  if(touching){ pos=scrollView.scrollTop; }
+  else{
+    const st=scrollView.scrollTop; if(Math.abs(st-pos)>4) pos=st;
+    pos+=spd*dt;
+    if(pos>=max){ scrollView.scrollTop=max; pauseScroll(); toast('已经到结尾'); return; }
+    scrollView.scrollTop=pos;
+  }
+  updateProgress();
+  raf=requestAnimationFrame(frame);
+}
+function beginScroll(){ playing=true; spd=speed(); pos=scrollView.scrollTop; lastT=0; raf=requestAnimationFrame(frame); setPlayUI(); requestWake(); }
+function togglePlay(){
+  if(playing||counting){ pauseScroll(); return; }
+  const max=scrollView.scrollHeight-scrollView.clientHeight;
+  if(scrollView.scrollTop>=max-2){ scrollView.scrollTop=0; pos=0; }
+  hideBars();
+  counting=true; let n=3; cdEl.firstElementChild.textContent=n; cdEl.hidden=false; setPlayUI();
+  cdTimer=setInterval(()=>{ n--; if(n<=0){ clearInterval(cdTimer); cdEl.hidden=true; counting=false; beginScroll(); } else cdEl.firstElementChild.textContent=n; },1000);
+}
+function pauseScroll(){
+  if(counting){ clearInterval(cdTimer); counting=false; cdEl.hidden=true; }
+  if(playing){ playing=false; cancelAnimationFrame(raf); }
+  setPlayUI(); showBars();
+}
+function stepBack(){ scrollView.scrollTop=Math.max(0,scrollView.scrollTop-scrollView.clientHeight*0.4); pos=scrollView.scrollTop; }
+
+scrollView.addEventListener('touchstart',()=>{ touching=true; clearTimeout(touchT); },{passive:true});
+scrollView.addEventListener('touchend',()=>{ clearTimeout(touchT); touchT=setTimeout(()=>{ touching=false; pos=scrollView.scrollTop; },450); },{passive:true});
+scrollView.addEventListener('scroll',()=>{ const h=scrollView.scrollHeight; ratio=h?scrollView.scrollTop/h:0; if(!playing) updateProgress(); },{passive:true});
+scrollView.addEventListener('click',()=>{ if(playing||counting) pauseScroll(); else toggleBars(); });
+
+playBtn.onclick=togglePlay;
+$('#topBtn').onclick=()=>{ scrollView.scrollTop=0; pos=0; updateProgress(); };
+$('#slowBtn').onclick=()=>setSecs(cur.secs+(cur.secs<30?2:5));
+$('#fastBtn').onclick=()=>setSecs(cur.secs-(cur.secs<=30?2:5));
+range.addEventListener('input',()=>setSecs(-Number(range.value)));
+
+/* ---------- page mode ---------- */
+const isHalf=()=>!!cur && cur.half!==false;
+function maxStep(){ return isHalf()?2*(pages.length-1):pages.length-1; }
+function halves(){ return isHalf()?[Math.ceil(step/2),Math.floor(step/2)]:[step,step]; }
+function placeHalf(el,p,W,H,top,height){
+  const img=el.firstElementChild; const s=Math.min(W/p.w,H/p.h); const w=p.w*s, h=p.h*s;
+  el.style.top=top+'px'; el.style.height=height+'px';
+  img.style.width=w+'px'; img.style.height=h+'px';
+  img.style.left=((W-w)/2)+'px'; img.style.top=((H-h)/2-top)+'px';
+  if(img.getAttribute('src')!==p.url){
+    img.src=p.url;
+    if(!reduced && el.animate) el.animate([{opacity:0.15},{opacity:1}],{duration:200,easing:'ease-out'});
+  }
+}
+function renderStage(){
+  if(!pages.length) return;
+  step=Math.max(0,Math.min(step,maxStep()));
+  const W=stage.clientWidth, H=stage.clientHeight, mid=Math.round(H/2);
+  const [tp,bp]=halves();
+  placeHalf(topHalf,pages[tp],W,H,0,mid);
+  placeHalf(botHalf,pages[bp],W,H,mid,H-mid);
+  seam.style.top=mid+'px'; seam.hidden=tp===bp;
+  pageLabel.textContent= tp===bp ? `第 ${tp+1} / ${pages.length} 页` : `上半第 ${tp+1} 页，下半第 ${bp+1} 页`;
+  updateProgress();
+}
+function next(){ if(step>=maxStep()){ toast('已经是最后一页'); return; } step++; renderStage(); hideBars(); }
+function prev(){ if(step<=0){ toast('已经是第一页'); return; } step--; renderStage(); hideBars(); }
+
+let sx=null, sy=0, swallow=false;
+pageView.addEventListener('touchstart',e=>{ const t=e.touches[0]; sx=t.clientX; sy=t.clientY; },{passive:true});
+pageView.addEventListener('touchend',e=>{
+  if(sx===null) return; const t=e.changedTouches[0]; const dx=t.clientX-sx, dy=t.clientY-sy; sx=null;
+  if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5){ dx<0?next():prev(); swallow=true; setTimeout(()=>{swallow=false;},400); }
+},{passive:true});
+pageView.addEventListener('click',e=>{
+  if(swallow) return;
+  const r=pageView.getBoundingClientRect(); const x=(e.clientX-r.left)/r.width;
+  if(x<0.33) prev(); else if(x>0.67) next(); else toggleBars();
+});
+$('#prevBtn').onclick=prev; $('#nextBtn').onclick=next;
+
+/* ---------- bars, progress, toggles ---------- */
+function showBars(){ reader.classList.remove('bars-hidden'); }
+function hideBars(){ reader.classList.add('bars-hidden'); }
+function toggleBars(){ reader.classList.contains('bars-hidden')?showBars():hideBars(); }
+function updateProgress(){
+  let f=0;
+  if(mode==='page'){ const m=maxStep(); f=m>0?step/m:1; }
+  else{ const m=scrollView.scrollHeight-scrollView.clientHeight; f=m>0?scrollView.scrollTop/m:0; }
+  progI.style.width=(Math.max(0,Math.min(1,f))*100).toFixed(2)+'%';
+}
+$('#backBtn').onclick=closeReader;
+modeScrollBtn.onclick=()=>setMode('scroll');
+modePageBtn.onclick=()=>setMode('page');
+halfBtn.onclick=()=>{
+  const tp=halves()[0]; cur.half=!isHalf(); step=cur.half?tp*2:tp;
+  halfBtn.setAttribute('aria-pressed',String(cur.half)); renderStage(); saveSoon();
+  toast(cur.half?'已开启半页翻':'已改为整页翻');
+};
+invBtn.onclick=()=>{ cur.invert=!cur.invert; reader.classList.toggle('invert',cur.invert); invBtn.setAttribute('aria-pressed',String(cur.invert)); saveSoon(); };
+
+const docEl=document.documentElement;
+const reqFS=docEl.requestFullscreen||docEl.webkitRequestFullscreen;
+if(!reqFS) fsBtn.hidden=true;
+fsBtn.onclick=()=>{
+  const inFS=document.fullscreenElement||document.webkitFullscreenElement;
+  try{
+    if(inFS){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); return; }
+    const r=reqFS.call(docEl);
+    if(r && r.catch) r.catch(()=>toast('这里不能全屏。在 Safari 里直接打开这个页面就可以。'));
+  }catch(e){ toast('这里不能全屏。在 Safari 里直接打开这个页面就可以。'); }
+};
+
+/* blur bar buttons after tapping so pedal keys don't re-trigger them */
+reader.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setTimeout(()=>{ b.blur(); try{ reader.focus({preventScroll:true}); }catch(_){} },0); });
+
+/* ---------- keyboard / Bluetooth pedal ---------- */
+window.addEventListener('keydown',e=>{
+  if(reader.hidden || !pages.length) return;
+  if(e.target && e.target.closest && e.target.closest('input')) return;
+  const k=e.key;
+  if(k==='Escape'){ showBars(); return; }
+  const fwd=['ArrowRight','ArrowDown','PageDown',' ','Spacebar','Enter'].includes(k);
+  const back=['ArrowLeft','ArrowUp','PageUp'].includes(k);
+  if(!fwd && !back) return;
+  e.preventDefault();
+  if(mode==='page'){ fwd?next():prev(); }
+  else{ fwd?togglePlay():stepBack(); }
+});
+
+/* ---------- keep screen awake ---------- */
+let wake=null;
+async function requestWake(){
+  try{ if('wakeLock' in navigator && !reader.hidden && document.visibilityState==='visible' && !wake){
+    wake=await navigator.wakeLock.request('screen'); wake.addEventListener('release',()=>{ wake=null; }); } }catch(e){ wake=null; }
+}
+function releaseWake(){ try{ if(wake) wake.release(); }catch(e){} wake=null; }
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'){ if(!reader.hidden) requestWake(); }
+  else if(playing||counting) pauseScroll();
+});
+
+window.addEventListener('resize',()=>{
+  if(reader.hidden || !pages.length) return;
+  if(mode==='page') renderStage();
+  else{ scrollView.scrollTop=ratio*scrollView.scrollHeight; pos=scrollView.scrollTop; spd=speed(); updateProgress(); }
+});
+
+renderList();
+initCloud();
+})();
+</script>
+</body>
+</html>
