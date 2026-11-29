@@ -84,7 +84,7 @@ button,label.btn{cursor:pointer}
 .view{position:absolute;inset:0}
 #scrollView{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-top:env(safe-area-inset-top,0px)}
 #pages{max-width:1500px;margin:0 auto;padding-bottom:65vh}
-.pg{position:relative;margin:0 0 6px}
+.pg{position:relative;margin:0 0 6px;overflow:hidden}
 #pages img{display:block;width:100%;height:auto;background:#fff}
 #pages img,.half img{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #pageView{touch-action:manipulation}
@@ -106,6 +106,11 @@ svg.ink{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;p
 #bottombar{bottom:0;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));justify-content:center}
 .bars-hidden #topbar{transform:translateY(-100%);opacity:0;pointer-events:none}
 .bars-hidden #bottombar{transform:translateY(100%);opacity:0;pointer-events:none}
+#menuFab{position:absolute;z-index:3;top:calc(10px + env(safe-area-inset-top,0px));left:10px;width:46px;height:46px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.28);background:rgba(20,24,38,.6);color:#fff;display:none;align-items:center;justify-content:center;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.bars-hidden #menuFab{display:flex}
+#menuFab svg{width:22px;height:22px}
 .tb{min-height:42px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#F0F2F7;font-size:15px;white-space:nowrap}
 .tb[aria-pressed="true"]{background:#D7A64A;border-color:#D7A64A;color:#1B1405;font-weight:600}
 #title{flex:1;min-width:5em;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px}
@@ -136,6 +141,38 @@ input[type=range]{width:min(220px,40vw);accent-color:#D7A64A}
 #draft{position:fixed;inset:0;z-index:10;background:var(--paper);overflow-y:auto;-webkit-overflow-scrolling:touch}
 .dwrap{max-width:900px;margin:0 auto;padding:calc(26px + env(safe-area-inset-top,0px)) 22px 0;min-height:100%;display:flex;flex-direction:column}
 .dwrap h2{font:600 26px/1.3 "Songti SC","Noto Serif SC","STSong",serif;margin:0 0 6px}
+.posrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 20px;font-weight:600}
+#insertPos{font:inherit;font-size:17px;font-weight:400;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);max-width:20em}
+#posStrip{display:flex;align-items:flex-start;gap:6px;overflow-x:auto;padding:4px 2px 14px;margin:0 0 18px;-webkit-overflow-scrolling:touch}
+.sthumb{flex:0 0 auto;margin:0;width:104px;cursor:pointer}
+.sthumb img{display:block;width:104px;height:140px;object-fit:contain;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+.sthumb figcaption{font-size:13px;color:var(--muted);text-align:center;margin-top:4px}
+.slot{flex:0 0 auto;width:30px;height:140px;border-radius:8px;border:1.5px dashed var(--line);background:none;color:var(--muted);font-size:20px;padding:0 6px;line-height:1.3}
+.slot[aria-pressed="true"]{width:100px;border:2px solid var(--brass);background:var(--brass-soft);color:var(--brass);font-size:14px;font-weight:700}
+#pagesEd{position:fixed;inset:0;z-index:10;background:var(--paper);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#edGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px;flex:1;align-content:start;padding-bottom:22px}
+.etile{margin:0}
+.eimg{position:relative}
+.etile img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.grip{position:absolute;top:6px;right:6px;width:44px;height:44px;border-radius:10px;border:0;padding:0;background:rgba(20,24,38,.72);color:#fff;
+  touch-action:none;cursor:grab;display:flex;align-items:center;justify-content:center}
+.grip svg{width:20px;height:20px;fill:currentColor}
+.etile figcaption{display:flex;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:14px}
+.etile figcaption b{width:100%;font-variant-numeric:tabular-nums}
+.etile .ghost{padding:6px 8px;font-size:14px}
+.etile.placeholder{opacity:.3}
+.etile.deleted .eimg{opacity:.3}
+.etile.deleted figcaption b{color:var(--danger)}
+.etile.dragging{position:fixed;z-index:30;margin:0;pointer-events:none;transform:scale(1.05);box-shadow:0 14px 34px rgba(0,0,0,.32);background:var(--paper);border-radius:10px}
+#edName{font:inherit;font-size:18px;font-weight:400;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);flex:1;min-width:12em;max-width:28em}
+#pcrop{position:fixed;inset:0;z-index:16;background:#0E121C;color:#F0F2F7;display:flex;flex-direction:column}
+#pcStage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none}
+#pcWrap{position:absolute}
+#pcImg{display:block;width:100%;height:100%;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:#fff}
+#pcRect{position:absolute;border:2px solid #D7A64A;box-shadow:0 0 0 9999px rgba(8,10,18,.6);touch-action:none;cursor:move}
+.ph{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#D7A64A;border:3px solid #fff;touch-action:none}
+.ph[data-h=nw]{left:0;top:0}.ph[data-h=n]{left:50%;top:0}.ph[data-h=ne]{left:100%;top:0}.ph[data-h=e]{left:100%;top:50%}
+.ph[data-h=se]{left:100%;top:100%}.ph[data-h=s]{left:50%;top:100%}.ph[data-h=sw]{left:0;top:100%}.ph[data-h=w]{left:0;top:50%}
 .dhint{margin:0 0 16px;color:var(--muted);max-width:36em}
 #draftName{width:100%;max-width:28em;font-size:18px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);margin-bottom:20px}
 #thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:18px;flex:1;align-content:start;padding-bottom:22px}
@@ -200,8 +237,9 @@ input[type=range]{width:min(220px,40vw);accent-color:#D7A64A}
       <dt>滚动模式</dt><dd>设好“每页几秒”，点“开始”，倒数 3 秒后谱面匀速往上走。演奏中点一下谱面就暂停；手指拖动可以随时调整位置，松手后接着滚。</dd>
       <dt>翻页模式</dt><dd>点屏幕右侧翻到下一页，点左侧回上一页，也可以左右滑动；点中间显示按钮。</dd>
       <dt>半页翻</dt><dd>翻页时先把上半屏换成下一页的开头，你还在看当前页的下半部分；再翻一次，下半屏才换。中间的金色线是新旧两页的分界。</dd>
-      <dt>拍照导入</dt><dd>点“拍照导入”拍第一页，拍完回到整理页，再点“再拍一页”接着拍，最后点“保存”。顺序拍错可以前移、后移，横着的照片可以旋转。扫描模式会自动裁边、拉正、去阴影，框得不准可以“调四角”。已有的曲谱可以点“加页”补拍。</dd>
+      <dt>拍照导入</dt><dd>点“拍照导入”拍第一页，拍完回到整理页，再点“再拍一页”接着拍，最后点“保存”。顺序拍错可以前移、后移，横着的照片可以旋转。扫描模式会自动裁边、拉正、去阴影，框得不准可以“调四角”。已有的曲谱可以在“整理”里点“加页”补拍。</dd>
       <dt>标注</dt><dd>打开曲谱后点上方的“标注”，可以用笔（黑、红、蓝，粗细可调）、荧光笔和橡皮在谱上写，写错可以撤销。用 Apple Pencil 时，手指可以直接滚动；只用手指时，两指上下拖动来滚动。标注会跟着曲谱保存、同步和备份。</dd>
+      <dt>整理页面</dt><dd>点曲谱旁边的“整理”，可以改名、加页、拖动换顺序、裁剪和删除页面。</dd>
       <dt>蓝牙踏板</dt><dd>踏板设成方向键或翻页键模式即可。翻页模式下左右踏板是上一页、下一页；滚动模式下右踏板开始或暂停，左踏板往回退一点。踏板没反应时，先点一下谱面。</dd>
       <dt>保存</dt><dd>曲谱只存在这台设备的浏览器里，不会上传。浏览器清理网站数据时会一起删除，原文件请另外保留。</dd>
     </dl>
@@ -218,8 +256,9 @@ input[type=range]{width:min(220px,40vw);accent-color:#D7A64A}
     </div>
   </div>
   <div id="progress"><i></i></div>
+  <button id="menuFab" aria-label="显示按钮"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   <header id="topbar" class="bar">
-    <button class="tb" id="backBtn">‹ 谱架</button>
+    <button class="tb" id="backBtn">‹ 返回谱架</button>
     <div id="title"></div>
     <div class="seg" role="group" aria-label="阅读方式">
       <button id="modeScroll" aria-pressed="true">滚动</button><button id="modePage" aria-pressed="false">翻页</button>
@@ -264,6 +303,8 @@ input[type=range]{width:min(220px,40vw);accent-color:#D7A64A}
     <h2 id="draftTitle">拍照导入</h2>
     <p class="dhint">按演奏顺序一页一页拍。每拍完一页会回到这里，再点“再拍一页”继续。开启扫描模式时，会自动找到纸边、裁掉桌面、拉正，并去掉阴影变成清楚的黑白谱；没框准可以点“调四角”。谱纸放在颜色较深的桌面上，识别最准。</p>
     <input id="draftName" aria-label="曲谱名称" placeholder="曲谱名称">
+    <label class="posrow" id="posRow" hidden><span>插入位置</span><select id="insertPos"></select></label>
+    <div id="posStrip" hidden aria-label="插入位置预览"></div>
     <div id="thumbs"></div>
     <div class="dbar">
       <label class="btn primary" id="shootBtn" for="cam">拍第一页</label>
@@ -288,6 +329,22 @@ input[type=range]{width:min(220px,40vw);accent-color:#D7A64A}
   </div>
 </div>
 
+<div id="pagesEd" hidden>
+  <div class="dwrap">
+    <h2 id="edTitle">整理页面</h2>
+    <label class="posrow"><span>曲谱名称</span><input id="edName"></label>
+    <p class="dhint">按住每页右上角的把手拖动来换顺序，也可以用“前移”“后移”。“裁剪”可以裁掉页面多余的边。不要的页点“删除”，保存前还能“恢复”。标注会跟着页面一起移动。</p>
+    <div id="edGrid"></div>
+    <div class="dbar"><button class="btn" id="edAdd">加页</button><span class="spacer"></span><button class="btn" id="edCancel">取消</button><button class="btn primary" id="edSave">保存</button></div>
+  </div>
+</div>
+
+<div id="pcrop" hidden>
+  <p class="ctop">拖动边框或四个角，框出要保留的部分；按住框里面可以移动。</p>
+  <div id="pcStage"><div id="pcWrap"><img id="pcImg" alt=""><div id="pcRect"><span class="ph" data-h="nw"></span><span class="ph" data-h="n"></span><span class="ph" data-h="ne"></span><span class="ph" data-h="e"></span><span class="ph" data-h="se"></span><span class="ph" data-h="s"></span><span class="ph" data-h="sw"></span><span class="ph" data-h="w"></span></div></div></div>
+  <div class="cbot"><button class="tb" id="pcReset">还原整页</button><span class="spacer"></span><button class="tb" id="pcCancel">取消</button><button class="tb go" id="pcDone">完成</button></div>
+</div>
+
 <div id="loading" hidden><div></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -297,7 +354,7 @@ input[type=range]{width:min(220px,40vw);accent-color:#D7A64A}
 const $=s=>document.querySelector(s);
 
 /* ---------- language (中文 / English) ---------- */
-const EN={" {0} 份无法同步。": " {0} can't be synced.", " {0} 份等待同步。": " {0} waiting to sync.", " 全部已同步。": " Everything is synced.", "PDF 组件没有载入。请检查网络后刷新页面，或改用照片导入。": "The PDF reader didn't load. Check your internet connection and refresh, or import photos instead.", "PDF 组件没有载入，请检查网络后刷新页面。": "The PDF reader didn't load. Check your internet connection and refresh the page.", "{0} 分 {1} 秒": "{0} min {1} s", "{0} 分钟": "{0} min", "{0} 秒": "{0} s", "{0} 页，每页 {1} 秒，{2}导入{3}": "{0} pages, {1} s per page, imported {2}{3}", "“{0}”无法显示": "“{0}” can't be displayed", "上半第 {0} 页，下半第 {1} 页": "Top: page {0}, bottom: page {1}", "云同步中断了。重新打开这个页面会再连接；曲谱仍保存在本机。": "Cloud sync stopped. Reopen this page to reconnect; your scores are still saved on this device.", "云同步在这里不可用（需要登录 Claude 账号）。曲谱仍保存在本机，可以用备份文件转移。": "Cloud sync isn't available here (you need to be signed in to Claude). Your scores are saved on this device; use a backup file to move them.", "云同步已开启：云端有 {0} 份曲谱。": "Cloud sync is on: {0} scores in the cloud.", "云端找不到这份曲谱的文件": "The files for this score aren't in the cloud", "云端没删成功，请稍后再删一次。": "It wasn't deleted from the cloud. Please try deleting again later.", "云端空间已满，无法同步": "cloud storage is full, can't sync", "从云端下载失败：": "Download from the cloud failed: ", "从所有设备删除？": "Delete from all devices?", "保存": "Save", "保存失败，请再试一次。": "Couldn't save. Please try again.", "保存（{0} 页）": "Save ({0} pages)", "全曲约 {0}": "Whole piece about {0}", "再拍一页": "Take next page", "删除": "Delete", "前移": "Earlier", "加页": "Add pages", "取消": "Cancel", "同步时网络出了问题，稍后会再试。": "The connection dropped while syncing. It will try again shortly.", "后移": "Later", "四个角的位置不对，请重新调整。": "The corners don't form a page. Please adjust them again.", "处理失败": "Couldn't process it", "备份文件已保存": "Backup file saved", "备份文件读不出来，可能没有完整传过来。请重新传一次。": "The backup file can't be read. It may not have transferred completely; please copy it again.", "备份文件读取失败。": "Couldn't read the backup file.", "备份没有保存成功，请再试一次。": "The backup wasn't saved. Please try again.", "导入失败，请换一个文件再试。": "Import failed. Please try a different file.", "已保存“{0}”，共 {1} 页": "Saved “{0}”, {1} pages", "已删除“{0}”": "Deleted “{0}”", "已导入“{0}”，共 {1} 页": "Imported “{0}”, {1} pages", "已开启半页翻": "Half-page turns on", "已恢复 {0} 份曲谱": "Restored {0} scores", "已改为整页翻": "Full-page turns on", "已经到结尾": "Reached the end", "已经是最后一页": "This is the last page", "已经是第一页": "This is the first page", "已给“{0}”加了 {1} 页": "Added {1} pages to “{0}”", "开始": "Start", "扫描": "Scan", "扫描模式：关": "Scan mode: off", "扫描模式：开": "Scan mode: on", "找不到原来的曲谱，请重新导入。": "The original score can't be found. Please import it again.", "找不到这份曲谱的数据，请重新导入。": "This score's data can't be found. Please import it again.", "拍照导入": "Take photos", "拍照曲谱": "Photo score", "拍照曲谱 {0}月{1}日": "Photo score {1}/{0}", "拍第一页": "Take first page", "接下来拍的照片会自动裁边、拉正、变成清楚的黑白谱": "New photos will be cropped, straightened and turned into clean black-and-white pages", "接下来拍的照片保持原样": "New photos will be kept as they are", "放弃这 {0} 页？": "Discard these {0} pages?", "文件格式无法同步": "this file type can't sync", "文件超过 20MB，无法同步": "file is over 20 MB, can't sync", "旋转": "Rotate", "暂停": "Pause", "暂时连不上云端，曲谱先保存在本机，连上后会自动同步。": "Can't reach the cloud right now. Scores are saved on this device and will sync once connected.", "曲谱名称": "Score name", "未命名": "Untitled", "框得太小了，请把四个角拉开一些。": "The frame is too small. Drag the corners further apart.", "正在上传“{0}”（{1} / {2}）…": "Uploading “{0}” ({1} / {2})…", "正在从云端下载（{0} / {1}）…": "Downloading from the cloud ({0} / {1})…", "正在保存…": "Saving…", "正在同步…": "Syncing…", "正在处理…": "Processing…", "正在处理照片…": "Processing photo…", "正在处理第 {0} / {1} 张…": "Processing photo {0} / {1}…", "正在导入…": "Importing…", "正在打包备份…": "Packing the backup…", "正在扫描…": "Scanning…", "正在旋转…": "Rotating…", "正在识别谱纸…": "Finding the page edges…", "正在读取备份…": "Reading the backup…", "正在载入曲谱…": "Loading score…", "正在载入第 {0} / {1} 页…": "Loading page {0} / {1}…", "正在连接云同步…": "Connecting to cloud sync…", "每页 {0} 秒": "{0} s per page", "没找到清楚的纸边，请手动拖动四个角。": "No clear page edge found. Drag the four corners yourself.", "没有可以撤销的了": "Nothing to undo", "没有可用的文件。请选择 PDF 或图片。": "No usable files. Choose a PDF or images.", "清除本页": "Clear page", "清除第 {0} 页？": "Clear page {0}?", "照片处理失败": "Couldn't process the photo", "照片处理失败，请再试一次。": "Couldn't process the photo. Please try again.", "照片无法读取，请换一张再试。": "This photo can't be read. Please try another one.", "用原图": "Use original", "用手指或 Apple Pencil 在谱上写。两指上下拖动可以滚动；用 Apple Pencil 时，一指就能滚动。": "Write on the score with a finger or Apple Pencil. Drag with two fingers to scroll; with Apple Pencil, one finger scrolls.", "确定删除？": "Delete for sure?", "第 {0} / {1} 页": "Page {0} / {1}", "第 {0} 页": "Page {0}", "第 {0} 页没有标注": "Page {0} has no markup", "第 {0} 页的标注太多，无法同步。": "Page {0} has too much markup to sync.", "粗": "Thick", "细": "Thin", "给“{0}”加页": "Add pages to “{0}”", "请检查网络": "check your connection", "调四角": "Adjust corners", "谱架备份-{0}.json": "MusicStand-backup-{0}.json", "载入失败：": "Loading failed: ", "还没有照片。点下面的“拍第一页”开始。": "No photos yet. Tap “Take first page” below to start.", "这不是谱架的备份文件。": "This isn't a Music Stand backup file.", "这个 App 不能保存文件，请在浏览器里打开这个页面再备份。": "This app can't save files. Open this page in a browser to back up.", "这个浏览器无法保存曲谱，关闭页面后需要重新导入。": "This browser can't save scores; you'll need to import them again after closing the page.", "这个账号不能上传文件": "this account can't upload files", "这台设备上还没有曲谱可以备份。": "There are no scores on this device to back up yet.", "这张没扫描成功，先保留原图。": "Scanning didn't work on this one, so the original photo was kept.", "这是曲谱文件，不是备份。请用上面的“导入曲谱”。": "This is a score, not a backup. Use “Import score” at the top.", "这是独立版，没有云同步，曲谱保存在这台设备上。要搬曲谱：在原来的设备点“下载备份文件”，再到这里点“从备份恢复”。": "This is the standalone version: no cloud sync, scores are saved on this device. To move scores, tap “Download backup file” on the other device, then “Restore from backup” here.", "这里不能全屏。在 Safari 里直接打开这个页面就可以。": "Full screen isn't available here. Open this page directly in Safari.", "重命名": "Rename", "（原图）": " (original)", "（已扫描）": " (scanned)", "，{0} 份本机已有，跳过": ", {0} already on this device were skipped", "，在云端，打开时下载": ", in the cloud, downloads when opened", "，已同步": ", synced", "，等待同步": ", waiting to sync", "‹ 上一页": "‹ Previous", "‹ 谱架": "‹ Library", "上半屏": "Top half", "下一页 ›": "Next ›", "下半屏": "Bottom half", "下载备份文件": "Download backup file", "云同步用的是你的 Claude 账号：在 iPad、手机或电脑上打开这个页面的同一个链接，曲谱会自动出现，速度设置也会跟着走。另一台设备上的曲谱会先显示“在云端”，第一次打开时才下载。备份文件可以存到“文件”或 iCloud 云盘，换设备或清理浏览器时用来恢复。": "Cloud sync uses your Claude account: open the same link on an iPad, phone or computer and your scores appear, with their speed settings. Scores from another device show as “in the cloud” and download the first time you open them. Keep backup files in Files or iCloud Drive to restore when you change devices or clear the browser.", "从备份恢复": "Restore from backup", "从相册添加": "Add from Photos", "全屏": "Full screen", "半页翻": "Half-page", "反色": "Invert", "同步与备份": "Sync and backup", "回到开头": "Back to start", "完成": "Done", "导入支持 PDF 和照片。拍照导入可以一页接一页拍，拍完再排顺序。": "Import PDFs or photos. With Take photos you can shoot page after page and reorder them afterwards.", "导入曲谱": "Import score", "导入长长的曲谱，演奏时让它自己往下走；或者用半页翻，眼睛不用追着翻页跑。": "Import a long score and let it scroll by itself while you play, or use half-page turns so your eyes never have to chase the page.", "快": "Faster", "快一点": "Faster", "怎么用": "How to use it", "慢": "Slower", "慢一点": "Slower", "我的曲谱": "My scores", "拖动四个圆点，对准谱纸的四个角": "Drag the four dots onto the corners of the page", "按演奏顺序一页一页拍。每拍完一页会回到这里，再点“再拍一页”继续。开启扫描模式时，会自动找到纸边、裁掉桌面、拉正，并去掉阴影变成清楚的黑白谱；没框准可以点“调四角”。谱纸放在颜色较深的桌面上，识别最准。": "Photograph the pages in playing order. After each shot you come back here; tap “Take next page” to continue. With scan mode on, the page edges are found, the table is cropped away, the page is straightened and shadows are removed for a clean black-and-white page; if the frame is off, tap “Adjust corners”. A darker table under the paper gives the best results.", "撤销": "Undo", "曲谱只存在这台设备的浏览器里，不会上传。浏览器清理网站数据时会一起删除，原文件请另外保留。": "Scores stay in this device's browser and aren't uploaded. Clearing website data deletes them too, so keep your original files.", "标注": "Markup", "橡皮": "Eraser", "正在检查云同步…": "Checking cloud sync…", "滚动": "Scroll", "滚动模式": "Scroll mode", "滚动速度，往右更快": "Scroll speed, faster to the right", "点“拍照导入”拍第一页，拍完回到整理页，再点“再拍一页”接着拍，最后点“保存”。顺序拍错可以前移、后移，横着的照片可以旋转。扫描模式会自动裁边、拉正、去阴影，框得不准可以“调四角”。已有的曲谱可以点“加页”补拍。": "Tap “Take photos” for the first page, come back to the review screen, tap “Take next page” to continue, then “Save”. Fix the order with Earlier and Later, and rotate sideways photos. Scan mode crops, straightens and removes shadows; if the frame is off, use “Adjust corners”. Use “Add pages” to add to an existing score.", "点屏幕右侧翻到下一页，点左侧回上一页，也可以左右滑动；点中间显示按钮。": "Tap the right side for the next page and the left side to go back, or swipe; tap the middle to show the buttons.", "用整张": "Use whole photo", "立即同步": "Sync now", "笔": "Pen", "红色": "Red", "翻页": "Pages", "翻页时先把上半屏换成下一页的开头，你还在看当前页的下半部分；再翻一次，下半屏才换。中间的金色线是新旧两页的分界。": "A turn first replaces the top half with the start of the next page while you finish the bottom of the current one; the next turn replaces the bottom half. The gold line marks where the old and new pages meet.", "翻页模式": "Page mode", "荧光笔": "Highlighter", "蓝牙踏板": "Bluetooth pedal", "蓝色": "Blue", "黑色": "Black", "要裁切的照片": "Photo to crop", "设好“每页几秒”，点“开始”，倒数 3 秒后谱面匀速往上走。演奏中点一下谱面就暂停；手指拖动可以随时调整位置，松手后接着滚。": "Set the seconds per page and tap Start; after a 3-second countdown the score scrolls at a steady pace. Tap the score to pause; drag with a finger to adjust the position, and it carries on when you let go.", "谱架": "Music Stand", "谱架还是空的。点“导入曲谱”，从“文件”或“照片”里选一份谱。": "Your stand is empty. Tap “Import score” and choose a score from Files or Photos.", "踏板设成方向键或翻页键模式即可。翻页模式下左右踏板是上一页、下一页；滚动模式下右踏板开始或暂停，左踏板往回退一点。踏板没反应时，先点一下谱面。": "Set the pedal to arrow-key or page-key mode. In page mode the pedals go to the previous and next page; in scroll mode the right pedal starts or pauses and the left pedal steps back a little. If the pedal does nothing, tap the score once first.", "重新识别": "Detect again", "阅读方式": "Reading mode", "标注说明": "Markup", "打开曲谱后点上方的“标注”，可以用笔（黑、红、蓝，粗细可调）、荧光笔和橡皮在谱上写，写错可以撤销。用 Apple Pencil 时，手指可以直接滚动；只用手指时，两指上下拖动来滚动。标注会跟着曲谱保存、同步和备份。": "Open a score and tap “Markup” at the top to write on it with a pen (black, red or blue, thin or thick), a highlighter and an eraser; Undo fixes mistakes. With Apple Pencil, your finger scrolls; with fingers only, drag with two fingers to scroll. Markup is saved, synced and backed up with the score."};
+const EN={"整理“{0}”": "Edit “{0}”", "（已裁剪）": " (cropped)", "裁剪": "Crop", "已保存": "Saved", "正在载入页面…": "Loading page…", "这一页载入失败。": "This page couldn't be loaded.", "拖动边框或四个角，框出要保留的部分；按住框里面可以移动。": "Drag the edges or corners around the part to keep; drag inside the frame to move it.", "还原整页": "Whole page", "按住每页右上角的把手拖动来换顺序，也可以用“前移”“后移”。“裁剪”可以裁掉页面多余的边。不要的页点“删除”，保存前还能“恢复”。标注会跟着页面一起移动。": "Hold the handle at the top right of a page and drag to reorder, or use Earlier and Later. Crop trims extra margins. Tap Delete to remove a page; you can Restore it until you save. Markup moves with its page.", "点“拍照导入”拍第一页，拍完回到整理页，再点“再拍一页”接着拍，最后点“保存”。顺序拍错可以前移、后移，横着的照片可以旋转。扫描模式会自动裁边、拉正、去阴影，框得不准可以“调四角”。已有的曲谱可以在“整理”里点“加页”补拍。": "Tap “Take photos” for the first page, come back to the review screen, tap “Take next page” to continue, then “Save”. Fix the order with Earlier and Later, and rotate sideways photos. Scan mode crops, straightens and removes shadows; if the frame is off, use “Adjust corners”. To add to an existing score, open “Edit pages” and tap “Add pages”.", "整理页面": "Edit pages", "点曲谱旁边的“整理”，可以改名、加页、拖动换顺序、裁剪和删除页面。": "Tap “Edit pages” next to a score to rename it, add pages, drag pages into a new order, crop them or delete them.","整理": "Edit pages", "整理“{0}”的页面": "Edit pages of “{0}”", "已删除": "Removed", "恢复": "Restore", "拖动换位置": "Drag to move", "至少要留一页。": "Keep at least one page.", "已保存页面顺序": "Page changes saved", "整理页面": "Edit pages", "按住每页右上角的把手拖动来换顺序，也可以用“前移”“后移”。不要的页点“删除”，保存前还能“恢复”。标注会跟着页面一起移动。": "Hold the handle at the top right of a page and drag it to reorder, or use Earlier and Later. Tap Delete to remove a page; you can Restore it until you save. Markup moves with its page.","新的 {0} 页插在这里": "{0} new pages go here", "插在这里": "Insert here", "插入位置预览": "Insert position preview","插入位置": "Insert position", "放在最后面": "At the end", "放在最前面": "At the beginning", "放在第 {0} 页后面": "After page {0}", "已插入 {0} 页，从第 {1} 页开始": "Inserted {0} pages, starting at page {1}","‹ 返回谱架": "‹ Back to library", "显示按钮": "Show controls", "点屏幕右侧翻页、左侧返回；点中间或左上角的按钮显示菜单。": "Tap the right side to turn the page and the left side to go back; tap the middle or the button at the top left to show the menu."," {0} 份无法同步。": " {0} can't be synced.", " {0} 份等待同步。": " {0} waiting to sync.", " 全部已同步。": " Everything is synced.", "PDF 组件没有载入。请检查网络后刷新页面，或改用照片导入。": "The PDF reader didn't load. Check your internet connection and refresh, or import photos instead.", "PDF 组件没有载入，请检查网络后刷新页面。": "The PDF reader didn't load. Check your internet connection and refresh the page.", "{0} 分 {1} 秒": "{0} min {1} s", "{0} 分钟": "{0} min", "{0} 秒": "{0} s", "{0} 页，每页 {1} 秒，{2}导入{3}": "{0} pages, {1} s per page, imported {2}{3}", "“{0}”无法显示": "“{0}” can't be displayed", "上半第 {0} 页，下半第 {1} 页": "Top: page {0}, bottom: page {1}", "云同步中断了。重新打开这个页面会再连接；曲谱仍保存在本机。": "Cloud sync stopped. Reopen this page to reconnect; your scores are still saved on this device.", "云同步在这里不可用（需要登录 Claude 账号）。曲谱仍保存在本机，可以用备份文件转移。": "Cloud sync isn't available here (you need to be signed in to Claude). Your scores are saved on this device; use a backup file to move them.", "云同步已开启：云端有 {0} 份曲谱。": "Cloud sync is on: {0} scores in the cloud.", "云端找不到这份曲谱的文件": "The files for this score aren't in the cloud", "云端没删成功，请稍后再删一次。": "It wasn't deleted from the cloud. Please try deleting again later.", "云端空间已满，无法同步": "cloud storage is full, can't sync", "从云端下载失败：": "Download from the cloud failed: ", "从所有设备删除？": "Delete from all devices?", "保存": "Save", "保存失败，请再试一次。": "Couldn't save. Please try again.", "保存（{0} 页）": "Save ({0} pages)", "全曲约 {0}": "Whole piece about {0}", "再拍一页": "Take next page", "删除": "Delete", "前移": "Earlier", "加页": "Add pages", "取消": "Cancel", "同步时网络出了问题，稍后会再试。": "The connection dropped while syncing. It will try again shortly.", "后移": "Later", "四个角的位置不对，请重新调整。": "The corners don't form a page. Please adjust them again.", "处理失败": "Couldn't process it", "备份文件已保存": "Backup file saved", "备份文件读不出来，可能没有完整传过来。请重新传一次。": "The backup file can't be read. It may not have transferred completely; please copy it again.", "备份文件读取失败。": "Couldn't read the backup file.", "备份没有保存成功，请再试一次。": "The backup wasn't saved. Please try again.", "导入失败，请换一个文件再试。": "Import failed. Please try a different file.", "已保存“{0}”，共 {1} 页": "Saved “{0}”, {1} pages", "已删除“{0}”": "Deleted “{0}”", "已导入“{0}”，共 {1} 页": "Imported “{0}”, {1} pages", "已开启半页翻": "Half-page turns on", "已恢复 {0} 份曲谱": "Restored {0} scores", "已改为整页翻": "Full-page turns on", "已经到结尾": "Reached the end", "已经是最后一页": "This is the last page", "已经是第一页": "This is the first page", "已给“{0}”加了 {1} 页": "Added {1} pages to “{0}”", "开始": "Start", "扫描": "Scan", "扫描模式：关": "Scan mode: off", "扫描模式：开": "Scan mode: on", "找不到原来的曲谱，请重新导入。": "The original score can't be found. Please import it again.", "找不到这份曲谱的数据，请重新导入。": "This score's data can't be found. Please import it again.", "拍照导入": "Take photos", "拍照曲谱": "Photo score", "拍照曲谱 {0}月{1}日": "Photo score {1}/{0}", "拍第一页": "Take first page", "接下来拍的照片会自动裁边、拉正、变成清楚的黑白谱": "New photos will be cropped, straightened and turned into clean black-and-white pages", "接下来拍的照片保持原样": "New photos will be kept as they are", "放弃这 {0} 页？": "Discard these {0} pages?", "文件格式无法同步": "this file type can't sync", "文件超过 20MB，无法同步": "file is over 20 MB, can't sync", "旋转": "Rotate", "暂停": "Pause", "暂时连不上云端，曲谱先保存在本机，连上后会自动同步。": "Can't reach the cloud right now. Scores are saved on this device and will sync once connected.", "曲谱名称": "Score name", "未命名": "Untitled", "框得太小了，请把四个角拉开一些。": "The frame is too small. Drag the corners further apart.", "正在上传“{0}”（{1} / {2}）…": "Uploading “{0}” ({1} / {2})…", "正在从云端下载（{0} / {1}）…": "Downloading from the cloud ({0} / {1})…", "正在保存…": "Saving…", "正在同步…": "Syncing…", "正在处理…": "Processing…", "正在处理照片…": "Processing photo…", "正在处理第 {0} / {1} 张…": "Processing photo {0} / {1}…", "正在导入…": "Importing…", "正在打包备份…": "Packing the backup…", "正在扫描…": "Scanning…", "正在旋转…": "Rotating…", "正在识别谱纸…": "Finding the page edges…", "正在读取备份…": "Reading the backup…", "正在载入曲谱…": "Loading score…", "正在载入第 {0} / {1} 页…": "Loading page {0} / {1}…", "正在连接云同步…": "Connecting to cloud sync…", "每页 {0} 秒": "{0} s per page", "没找到清楚的纸边，请手动拖动四个角。": "No clear page edge found. Drag the four corners yourself.", "没有可以撤销的了": "Nothing to undo", "没有可用的文件。请选择 PDF 或图片。": "No usable files. Choose a PDF or images.", "清除本页": "Clear page", "清除第 {0} 页？": "Clear page {0}?", "照片处理失败": "Couldn't process the photo", "照片处理失败，请再试一次。": "Couldn't process the photo. Please try again.", "照片无法读取，请换一张再试。": "This photo can't be read. Please try another one.", "用原图": "Use original", "用手指或 Apple Pencil 在谱上写。两指上下拖动可以滚动；用 Apple Pencil 时，一指就能滚动。": "Write on the score with a finger or Apple Pencil. Drag with two fingers to scroll; with Apple Pencil, one finger scrolls.", "确定删除？": "Delete for sure?", "第 {0} / {1} 页": "Page {0} / {1}", "第 {0} 页": "Page {0}", "第 {0} 页没有标注": "Page {0} has no markup", "第 {0} 页的标注太多，无法同步。": "Page {0} has too much markup to sync.", "粗": "Thick", "细": "Thin", "给“{0}”加页": "Add pages to “{0}”", "请检查网络": "check your connection", "调四角": "Adjust corners", "谱架备份-{0}.json": "MusicStand-backup-{0}.json", "载入失败：": "Loading failed: ", "还没有照片。点下面的“拍第一页”开始。": "No photos yet. Tap “Take first page” below to start.", "这不是谱架的备份文件。": "This isn't a Music Stand backup file.", "这个 App 不能保存文件，请在浏览器里打开这个页面再备份。": "This app can't save files. Open this page in a browser to back up.", "这个浏览器无法保存曲谱，关闭页面后需要重新导入。": "This browser can't save scores; you'll need to import them again after closing the page.", "这个账号不能上传文件": "this account can't upload files", "这台设备上还没有曲谱可以备份。": "There are no scores on this device to back up yet.", "这张没扫描成功，先保留原图。": "Scanning didn't work on this one, so the original photo was kept.", "这是曲谱文件，不是备份。请用上面的“导入曲谱”。": "This is a score, not a backup. Use “Import score” at the top.", "这是独立版，没有云同步，曲谱保存在这台设备上。要搬曲谱：在原来的设备点“下载备份文件”，再到这里点“从备份恢复”。": "This is the standalone version: no cloud sync, scores are saved on this device. To move scores, tap “Download backup file” on the other device, then “Restore from backup” here.", "这里不能全屏。在 Safari 里直接打开这个页面就可以。": "Full screen isn't available here. Open this page directly in Safari.", "重命名": "Rename", "（原图）": " (original)", "（已扫描）": " (scanned)", "，{0} 份本机已有，跳过": ", {0} already on this device were skipped", "，在云端，打开时下载": ", in the cloud, downloads when opened", "，已同步": ", synced", "，等待同步": ", waiting to sync", "‹ 上一页": "‹ Previous", "‹ 谱架": "‹ Library", "上半屏": "Top half", "下一页 ›": "Next ›", "下半屏": "Bottom half", "下载备份文件": "Download backup file", "云同步用的是你的 Claude 账号：在 iPad、手机或电脑上打开这个页面的同一个链接，曲谱会自动出现，速度设置也会跟着走。另一台设备上的曲谱会先显示“在云端”，第一次打开时才下载。备份文件可以存到“文件”或 iCloud 云盘，换设备或清理浏览器时用来恢复。": "Cloud sync uses your Claude account: open the same link on an iPad, phone or computer and your scores appear, with their speed settings. Scores from another device show as “in the cloud” and download the first time you open them. Keep backup files in Files or iCloud Drive to restore when you change devices or clear the browser.", "从备份恢复": "Restore from backup", "从相册添加": "Add from Photos", "全屏": "Full screen", "半页翻": "Half-page", "反色": "Invert", "同步与备份": "Sync and backup", "回到开头": "Back to start", "完成": "Done", "导入支持 PDF 和照片。拍照导入可以一页接一页拍，拍完再排顺序。": "Import PDFs or photos. With Take photos you can shoot page after page and reorder them afterwards.", "导入曲谱": "Import score", "导入长长的曲谱，演奏时让它自己往下走；或者用半页翻，眼睛不用追着翻页跑。": "Import a long score and let it scroll by itself while you play, or use half-page turns so your eyes never have to chase the page.", "快": "Faster", "快一点": "Faster", "怎么用": "How to use it", "慢": "Slower", "慢一点": "Slower", "我的曲谱": "My scores", "拖动四个圆点，对准谱纸的四个角": "Drag the four dots onto the corners of the page", "按演奏顺序一页一页拍。每拍完一页会回到这里，再点“再拍一页”继续。开启扫描模式时，会自动找到纸边、裁掉桌面、拉正，并去掉阴影变成清楚的黑白谱；没框准可以点“调四角”。谱纸放在颜色较深的桌面上，识别最准。": "Photograph the pages in playing order. After each shot you come back here; tap “Take next page” to continue. With scan mode on, the page edges are found, the table is cropped away, the page is straightened and shadows are removed for a clean black-and-white page; if the frame is off, tap “Adjust corners”. A darker table under the paper gives the best results.", "撤销": "Undo", "曲谱只存在这台设备的浏览器里，不会上传。浏览器清理网站数据时会一起删除，原文件请另外保留。": "Scores stay in this device's browser and aren't uploaded. Clearing website data deletes them too, so keep your original files.", "标注": "Markup", "橡皮": "Eraser", "正在检查云同步…": "Checking cloud sync…", "滚动": "Scroll", "滚动模式": "Scroll mode", "滚动速度，往右更快": "Scroll speed, faster to the right", "点“拍照导入”拍第一页，拍完回到整理页，再点“再拍一页”接着拍，最后点“保存”。顺序拍错可以前移、后移，横着的照片可以旋转。扫描模式会自动裁边、拉正、去阴影，框得不准可以“调四角”。已有的曲谱可以点“加页”补拍。": "Tap “Take photos” for the first page, come back to the review screen, tap “Take next page” to continue, then “Save”. Fix the order with Earlier and Later, and rotate sideways photos. Scan mode crops, straightens and removes shadows; if the frame is off, use “Adjust corners”. Use “Add pages” to add to an existing score.", "点屏幕右侧翻到下一页，点左侧回上一页，也可以左右滑动；点中间显示按钮。": "Tap the right side for the next page and the left side to go back, or swipe; tap the middle to show the buttons.", "用整张": "Use whole photo", "立即同步": "Sync now", "笔": "Pen", "红色": "Red", "翻页": "Pages", "翻页时先把上半屏换成下一页的开头，你还在看当前页的下半部分；再翻一次，下半屏才换。中间的金色线是新旧两页的分界。": "A turn first replaces the top half with the start of the next page while you finish the bottom of the current one; the next turn replaces the bottom half. The gold line marks where the old and new pages meet.", "翻页模式": "Page mode", "荧光笔": "Highlighter", "蓝牙踏板": "Bluetooth pedal", "蓝色": "Blue", "黑色": "Black", "要裁切的照片": "Photo to crop", "设好“每页几秒”，点“开始”，倒数 3 秒后谱面匀速往上走。演奏中点一下谱面就暂停；手指拖动可以随时调整位置，松手后接着滚。": "Set the seconds per page and tap Start; after a 3-second countdown the score scrolls at a steady pace. Tap the score to pause; drag with a finger to adjust the position, and it carries on when you let go.", "谱架": "Music Stand", "谱架还是空的。点“导入曲谱”，从“文件”或“照片”里选一份谱。": "Your stand is empty. Tap “Import score” and choose a score from Files or Photos.", "踏板设成方向键或翻页键模式即可。翻页模式下左右踏板是上一页、下一页；滚动模式下右踏板开始或暂停，左踏板往回退一点。踏板没反应时，先点一下谱面。": "Set the pedal to arrow-key or page-key mode. In page mode the pedals go to the previous and next page; in scroll mode the right pedal starts or pauses and the left pedal steps back a little. If the pedal does nothing, tap the score once first.", "重新识别": "Detect again", "阅读方式": "Reading mode", "标注说明": "Markup", "打开曲谱后点上方的“标注”，可以用笔（黑、红、蓝，粗细可调）、荧光笔和橡皮在谱上写，写错可以撤销。用 Apple Pencil 时，手指可以直接滚动；只用手指时，两指上下拖动来滚动。标注会跟着曲谱保存、同步和备份。": "Open a score and tap “Markup” at the top to write on it with a pen (black, red or blue, thin or thick), a highlighter and an eraser; Undo fixes mistakes. With Apple Pencil, your finger scrolls; with fingers only, drag with two fingers to scroll. Markup is saved, synced and backed up with the score."};
 let lang='zh'; try{ const v=localStorage.getItem('puja-lang'); if(v==='en'||v==='zh') lang=v; }catch(e){}
 function T(k,...a){
   T.last=[k,...a];
@@ -423,8 +480,8 @@ async function renderList(){
   for(const m of items){
     const row=document.createElement('article'); row.className='row';
     row.innerHTML='<button class="open"><span class="name"></span><span class="meta"></span></button>'+
-      ('<button class="ghost add">'+T('加页')+'</button><button class="ghost ren">'+T('重命名')+'</button><button class="ghost del">'+T('删除')+'</button>');
-    const open=row.querySelector('.open'), ren=row.querySelector('.ren'), del=row.querySelector('.del'), add=row.querySelector('.add');
+      ('<button class="ghost edit">'+T('整理')+'</button><button class="ghost del">'+T('删除')+'</button>');
+    const open=row.querySelector('.open'), del=row.querySelector('.del'), edit=row.querySelector('.edit');
     row.querySelector('.name').textContent=m.name;
     const d=new Date(m.created).toLocaleDateString(lang==='en'?'en-AU':'zh-CN',{year:'numeric',month:'long',day:'numeric'});
     let state='';
@@ -433,17 +490,8 @@ async function renderList(){
     else if(cloud) state=m.synced&&!m.dirty?T('，已同步'):T('，等待同步');
     row.querySelector('.meta').textContent=T('{0} 页，每页 {1} 秒，{2}导入{3}',m.pages,m.secs,d,state);
     open.onclick=()=>openScore(m.id);
-    if(m.cloudOnly){ add.hidden=true; ren.hidden=true; }
-    add.onclick=()=>openDraft(m);
-    ren.onclick=()=>{
-      const inp=document.createElement('input'); inp.value=m.name; inp.setAttribute('aria-label',T('曲谱名称'));
-      open.hidden=true; row.insertBefore(inp,open); inp.focus(); inp.select();
-      let done=false;
-      const finish=async save=>{ if(done) return; done=true; const v=inp.value.trim();
-        if(save && v && v!==m.name){ m.name=v; await markDirty(m); } renderList(); };
-      inp.onkeydown=e=>{ if(e.key==='Enter') finish(true); if(e.key==='Escape') finish(false); };
-      inp.onblur=()=>finish(true);
-    };
+    if(m.cloudOnly) edit.hidden=true;
+    edit.onclick=()=>openEditor(m);
     del.onclick=async()=>{
       if(!del.classList.contains('confirm')){
         del.classList.add('confirm'); del.textContent=cloud?T('从所有设备删除？'):T('确定删除？');
@@ -513,6 +561,332 @@ async function shrinkImage(file){
   }finally{ URL.revokeObjectURL(url); }
 }
 
+/* ---------- preview strip of the existing pages, to pick where new pages go ---------- */
+const posStrip=$('#posStrip'); let stripUrls=[], stripToken=0;
+function clearStrip(){ stripToken++; stripUrls.forEach(u=>URL.revokeObjectURL(u)); stripUrls=[]; posStrip.innerHTML=''; }
+async function thumbFromBlob(blob,w){
+  const url=await objUrl(blob);
+  try{
+    const im=await loadImg(url); const s=w/im.naturalWidth;
+    const c=document.createElement('canvas'); c.width=w; c.height=Math.max(1,Math.round(im.naturalHeight*s));
+    const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height); ctx.drawImage(im,0,0,c.width,c.height);
+    const b=await toBlob(c); c.width=0; c.height=0; return b?await objUrl(b):null;
+  }finally{ URL.revokeObjectURL(url); }
+}
+function updateStrip(){
+  const v=insertPos.value;
+  posStrip.querySelectorAll('.slot').forEach(b=>{
+    const on=b.dataset.pos===v; b.setAttribute('aria-pressed',String(on));
+    b.textContent=on?(draft.length?T('新的 {0} 页插在这里',draft.length):T('插在这里')):'+';
+    b.setAttribute('aria-label',T('插在这里'));
+    if(on && b.scrollIntoView) b.scrollIntoView({block:'nearest',inline:'nearest'});
+  });
+  posStrip.querySelectorAll('figcaption').forEach(f=>{ f.textContent=T('第 {0} 页',Number(f.dataset.i)+1); });
+}
+async function buildStrip(){
+  clearStrip(); posStrip.hidden=!draftTarget; if(!draftTarget) return;
+  const token=stripToken, n=Number(draftTarget.pages)||0, imgs=[];
+  for(let i=0;i<=n;i++){
+    const b=document.createElement('button'); b.className='slot'; b.dataset.pos=String(i);
+    b.onclick=()=>{ insertPos.value=String(i); updateStrip(); }; posStrip.appendChild(b);
+    if(i<n){
+      const f=document.createElement('figure'); f.className='sthumb';
+      const im=document.createElement('img'); im.alt=T('第 {0} 页',i+1); f.appendChild(im);
+      const cap=document.createElement('figcaption'); cap.dataset.i=String(i); f.appendChild(cap);
+      f.onclick=()=>{ insertPos.value=String(i+1); updateStrip(); };
+      posStrip.appendChild(f); imgs.push(im);
+    }
+  }
+  updateStrip();
+  const meta=await getMeta(draftTarget.id), data=await getData(draftTarget.id);
+  if(!data||token!==stripToken) return;
+  const natN=(meta&&meta.nat)||n, order=validOrder(meta&&meta.order,natN)?meta.order:[...Array(n).keys()];
+  const where=new Map(order.map((nat,d)=>[nat,d]));
+  let nat=0;
+  const put=async url=>{ const i=nat++; if(token!==stripToken){ if(url) URL.revokeObjectURL(url); return; } if(!url) return; stripUrls.push(url); let show=url;
+    const c=((meta&&meta.crops)||{})[i]; if(validCrop(c)){ try{ const r=await cropImg(url,c,true); show=r.url; if(show!==url) stripUrls.push(show); }catch(e){} }
+    const d=where.get(i); if(d!=null&&imgs[d]&&token===stripToken) imgs[d].src=show; };
+  try{
+    for(const p of data.parts){
+      if(token!==stripToken) return;
+      if(p.mime==='application/pdf'){
+        if(!PDFJS) return;
+        const doc=await PDFJS.getDocument({data:new Uint8Array(p.buf.slice(0))}).promise;
+        for(let i=1;i<=doc.numPages;i++){
+          if(token!==stripToken) break;
+          const page=await doc.getPage(i), v1=page.getViewport({scale:1}), vp=page.getViewport({scale:220/v1.width});
+          const c=document.createElement('canvas'); c.width=Math.floor(vp.width); c.height=Math.floor(vp.height);
+          const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
+          await page.render({canvasContext:ctx,viewport:vp}).promise;
+          const b=await toBlob(c); c.width=0; c.height=0; page.cleanup();
+          await put(b?await objUrl(b):null);
+        }
+        doc.destroy();
+      }else{
+        let url=null; try{ url=await thumbFromBlob(new Blob([p.buf],{type:p.mime}),220); }catch(e){}
+        await put(url);
+      }
+    }
+  }catch(e){}
+}
+/* ---------- edit pages: name, add pages, drag to reorder, crop, remove ---------- */
+const pagesEd=$('#pagesEd'), edGrid=$('#edGrid'), edTitle=$('#edTitle'), edName=$('#edName');
+let edMeta=null, edUrls=[], edOrig=new Map(), edToken=0, dragSt=null, draftReturn=null;
+const GRIP='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="7" cy="4.5" r="1.7"/><circle cx="13" cy="4.5" r="1.7"/><circle cx="7" cy="10" r="1.7"/><circle cx="13" cy="10" r="1.7"/><circle cx="7" cy="15.5" r="1.7"/><circle cx="13" cy="15.5" r="1.7"/></svg>';
+function validCrop(c){ return Array.isArray(c)&&c.length===4&&c.every(v=>Number.isFinite(v)&&v>=0&&v<=1)&&c[2]>0.02&&c[3]>0.02&&c[0]+c[2]<=1.001&&c[1]+c[3]<=1.001; }
+/* cut a crop rectangle (fractions of the page) out of an image url */
+async function cropImg(url,c,keep){
+  const im=await loadImg(url), W=im.naturalWidth, H=im.naturalHeight;
+  const cv=document.createElement('canvas'); cv.width=Math.max(1,Math.round(W*c[2])); cv.height=Math.max(1,Math.round(H*c[3]));
+  const ctx=cv.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.drawImage(im,W*c[0],H*c[1],W*c[2],H*c[3],0,0,cv.width,cv.height);
+  const w=cv.width, h=cv.height, b=await toBlob(cv); cv.width=0; cv.height=0;
+  if(!b) return {url,w:W,h:H};
+  const nu=await objUrl(b); if(!keep&&url.startsWith('blob:')) URL.revokeObjectURL(url);
+  return {url:nu,w,h};
+}
+async function eachThumb(parts,alive,put){
+  for(const p of parts){
+    if(!alive()) return;
+    if(p.mime==='application/pdf'){
+      if(!PDFJS) return;
+      const doc=await PDFJS.getDocument({data:new Uint8Array(p.buf.slice(0))}).promise;
+      try{
+        for(let i=1;i<=doc.numPages;i++){
+          if(!alive()) return;
+          const page=await doc.getPage(i), v1=page.getViewport({scale:1}), vp=page.getViewport({scale:300/v1.width});
+          const c=document.createElement('canvas'); c.width=Math.floor(vp.width); c.height=Math.floor(vp.height);
+          const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
+          await page.render({canvasContext:ctx,viewport:vp}).promise;
+          const b=await toBlob(c); c.width=0; c.height=0; page.cleanup();
+          await put(b?await objUrl(b):null);
+        }
+      }finally{ doc.destroy(); }
+    }else{
+      let url=null; try{ url=await thumbFromBlob(new Blob([p.buf],{type:p.mime}),300); }catch(e){}
+      await put(url);
+    }
+  }
+}
+/* one page at higher resolution, for the crop tool */
+async function renderOnePage(parts,ni,width){
+  let k=0;
+  for(const p of parts){
+    if(p.mime==='application/pdf'){
+      if(!PDFJS) return null;
+      const doc=await PDFJS.getDocument({data:new Uint8Array(p.buf.slice(0))}).promise;
+      try{
+        if(ni<k+doc.numPages){
+          const page=await doc.getPage(ni-k+1), v1=page.getViewport({scale:1});
+          const sc=Math.min(width/v1.width,Math.sqrt(12e6/(v1.width*v1.height))), vp=page.getViewport({scale:sc});
+          const c=document.createElement('canvas'); c.width=Math.floor(vp.width); c.height=Math.floor(vp.height);
+          const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
+          await page.render({canvasContext:ctx,viewport:vp}).promise;
+          const w=c.width, h=c.height, b=await toBlob(c); c.width=0; c.height=0; page.cleanup();
+          return b?{url:await objUrl(b),w,h}:null;
+        }
+        k+=doc.numPages;
+      }finally{ doc.destroy(); }
+    }else{
+      if(ni===k){ const url=await objUrl(new Blob([p.buf],{type:p.mime})); const im=await loadImg(url); return {url,w:im.naturalWidth,h:im.naturalHeight}; }
+      k++;
+    }
+  }
+  return null;
+}
+function closeEditor(){ edToken++; edUrls.forEach(u=>URL.revokeObjectURL(u)); edUrls=[]; edOrig=new Map(); edGrid.innerHTML=''; pagesEd.hidden=true; edMeta=null; }
+function relabelEditor(){
+  if(edMeta) edTitle.textContent=T('整理“{0}”',edMeta.name);
+  const tiles=[...edGrid.children]; let n=0;
+  tiles.forEach((t,i)=>{
+    const del=t.classList.contains('deleted'); if(!del) n++;
+    t.querySelector('b').textContent=del?T('已删除'):(T('第 {0} 页',n)+(t.classList.contains('cropped')?T('（已裁剪）'):''));
+    const up=t.querySelector('[data-a="up"]'), dn=t.querySelector('[data-a="down"]'), dl=t.querySelector('[data-a="del"]'), cr=t.querySelector('[data-a="crop"]');
+    up.textContent=T('前移'); dn.textContent=T('后移'); cr.textContent=T('裁剪'); dl.textContent=del?T('恢复'):T('删除');
+    up.disabled=i===0; dn.disabled=i===tiles.length-1; cr.disabled=del;
+    t.querySelector('.grip').setAttribute('aria-label',T('拖动换位置'));
+    t.querySelector('img').alt=T('第 {0} 页',Number(t.dataset.d)+1);
+  });
+}
+async function openEditor(m){
+  const meta=await getMeta(m.id), data=await getData(m.id);
+  if(!meta||!data){ toast(T('找不到这份曲谱的数据，请重新导入。')); return; }
+  closeEditor(); const token=edToken; edMeta=meta; edName.value=meta.name;
+  const nat=meta.nat||meta.pages, order=validOrder(meta.order,nat)?meta.order:[...Array(meta.pages).keys()], crops=meta.crops||{};
+  const imgs=new Map();
+  order.forEach((ni,d)=>{
+    const t=document.createElement('figure'); t.className='etile'+(validCrop(crops[ni])?' cropped':''); t.dataset.nat=String(ni); t.dataset.d=String(d);
+    t.innerHTML='<div class="eimg"><img alt=""><button class="grip"></button></div><figcaption><b></b><button class="ghost" data-a="up"></button><button class="ghost" data-a="down"></button><button class="ghost" data-a="crop"></button><button class="ghost" data-a="del"></button></figcaption>';
+    t.querySelector('.grip').innerHTML=GRIP; imgs.set(ni,t.querySelector('img')); edGrid.appendChild(t);
+  });
+  relabelEditor(); pagesEd.hidden=false; pagesEd.scrollTop=0;
+  let k=0;
+  const put=async url=>{
+    const i=k++; if(token!==edToken){ if(url) URL.revokeObjectURL(url); return; } if(!url) return;
+    edUrls.push(url); edOrig.set(i,url); let show=url;
+    if(validCrop(crops[i])){ try{ const r=await cropImg(url,crops[i],true); show=r.url; if(show!==url) edUrls.push(show); }catch(e){} }
+    const im=imgs.get(i); if(im&&token===edToken) im.src=show;
+  };
+  try{ await eachThumb(data.parts,()=>token===edToken,put); }catch(e){}
+}
+edGrid.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||b.classList.contains('grip')||b.disabled) return;
+  const t=b.closest('.etile'), a=b.dataset.a;
+  if(a==='up'&&t.previousElementSibling) edGrid.insertBefore(t,t.previousElementSibling);
+  else if(a==='down'&&t.nextElementSibling) edGrid.insertBefore(t.nextElementSibling,t);
+  else if(a==='del') t.classList.toggle('deleted');
+  else if(a==='crop'){ openPageCrop(t); return; }
+  relabelEditor();
+});
+edGrid.addEventListener('pointerdown',e=>{
+  const g=e.target.closest('.grip'); if(!g||dragSt) return; e.preventDefault();
+  const tile=g.closest('.etile'), r=tile.getBoundingClientRect();
+  const ghost=tile.cloneNode(true); ghost.classList.add('dragging');
+  ghost.style.left=r.left+'px'; ghost.style.top=r.top+'px'; ghost.style.width=r.width+'px';
+  document.body.appendChild(ghost); tile.classList.add('placeholder');
+  dragSt={tile,ghost,dx:e.clientX-r.left,dy:e.clientY-r.top,pid:e.pointerId,x:e.clientX,y:e.clientY};
+  try{ g.setPointerCapture(e.pointerId); }catch(_){}
+  requestAnimationFrame(dragLoop);
+});
+function dragTo(x,y){
+  dragSt.ghost.style.left=(x-dragSt.dx)+'px'; dragSt.ghost.style.top=(y-dragSt.dy)+'px';
+  const el=document.elementFromPoint(x,y), over=el&&el.closest?el.closest('#edGrid .etile'):null;
+  if(over&&over!==dragSt.tile){ const rr=over.getBoundingClientRect(); edGrid.insertBefore(dragSt.tile, x>rr.left+rr.width/2?over.nextSibling:over); }
+}
+window.addEventListener('pointermove',e=>{ if(!dragSt||e.pointerId!==dragSt.pid) return; e.preventDefault(); dragSt.x=e.clientX; dragSt.y=e.clientY; dragTo(e.clientX,e.clientY); });
+function endDrag(e){ if(!dragSt||(e&&e.pointerId!==dragSt.pid)) return; dragSt.ghost.remove(); dragSt.tile.classList.remove('placeholder'); dragSt=null; relabelEditor(); }
+window.addEventListener('pointerup',endDrag); window.addEventListener('pointercancel',endDrag);
+function dragLoop(){
+  if(!dragSt) return;
+  const y=dragSt.y, h=window.innerHeight; let d=0;
+  if(y<90) d=-12; else if(y>h-130) d=12;
+  if(d){ pagesEd.scrollTop+=d; dragTo(dragSt.x,dragSt.y); }
+  requestAnimationFrame(dragLoop);
+}
+/* markup follows its page to the new position */
+async function remapMarks(id,oldIdx,oldCount){
+  let rec=null; try{ rec=await getMarksRec(id); }catch(e){}
+  if(!rec||!rec.pages) return;
+  const np={}, now=Date.now(), dirty=new Set(rec.dirty||[]);
+  oldIdx.forEach((o,i)=>{ const pg=rec.pages[o]; if(pg&&(pg.s||[]).length) np[i]={s:pg.s,u:now}; });
+  const max=Math.max(oldCount,oldIdx.length);
+  for(let k=0;k<max;k++){
+    const before=JSON.stringify(((rec.pages[k]||{}).s)||[]), after=JSON.stringify(((np[k]||{}).s)||[]);
+    if(before!==after){ if(!np[k]) np[k]={s:[],u:now}; dirty.add(String(k)); }
+    else if(rec.pages[k]&&!np[k]) np[k]=rec.pages[k];
+  }
+  rec.pages=np; rec.dirty=[...dirty]; await putMarksRec(rec);
+}
+/* markup on a page keeps its place on the paper when the crop changes */
+async function cropMarks(id,d,oldC,newC,W,H){
+  let rec=null; try{ rec=await getMarksRec(id); }catch(e){}
+  const pg=rec&&rec.pages?rec.pages[d]:null; if(!pg||!(pg.s||[]).length) return;
+  const Ho=1000*(oldC[3]*H)/(oldC[2]*W), Hn=1000*(newC[3]*H)/(newC[2]*W);
+  const s=[];
+  for(const st of pg.s){
+    const p=[]; let inside=false;
+    for(let i=0;i<st.p.length;i+=2){
+      const xo=oldC[0]+st.p[i]/1000*oldC[2], yo=oldC[1]+st.p[i+1]/Ho*oldC[3];
+      const x=r1((xo-newC[0])/newC[2]*1000), y=r1((yo-newC[1])/newC[3]*Hn);
+      if(x>-20&&x<1020&&y>-20&&y<Hn+20) inside=true; p.push(x,y);
+    }
+    if(inside) s.push({t:st.t,c:st.c,w:r1(Math.max(0.5,st.w*oldC[2]/newC[2])),p});
+  }
+  rec.pages[d]={s,u:Date.now()}; const dirty=new Set(rec.dirty||[]); dirty.add(String(d)); rec.dirty=[...dirty];
+  await putMarksRec(rec);
+}
+/* saves name and page order; returns false if nothing could be saved */
+async function saveEditor(){
+  if(!edMeta) return false;
+  const tiles=[...edGrid.children], kept=tiles.filter(t=>!t.classList.contains('deleted'));
+  if(!kept.length){ toast(T('至少要留一页。')); return false; }
+  const newOrder=kept.map(t=>Number(t.dataset.nat)), oldIdx=kept.map(t=>Number(t.dataset.d));
+  const sameOrder=oldIdx.length===tiles.length&&oldIdx.every((d,i)=>d===i);
+  const name=edName.value.trim()||edMeta.name;
+  const meta=await getMeta(edMeta.id); if(!meta) return false;
+  if(sameOrder&&name===meta.name) return true;
+  if(!sameOrder){ const oldCount=meta.pages; meta.nat=meta.nat||meta.pages; meta.order=newOrder; meta.pages=newOrder.length; await remapMarks(meta.id,oldIdx,oldCount); }
+  meta.name=name; await markDirty(meta); edMeta=meta;
+  return true;
+}
+$('#edCancel').onclick=closeEditor;
+$('#edSave').onclick=async()=>{
+  busy(T('正在保存…'));
+  try{ if(await saveEditor()){ toast(T('已保存')); closeEditor(); renderList(); } }
+  catch(e){ toast(T('保存失败，请再试一次。')); }
+  finally{ busy(false); }
+};
+$('#edAdd').onclick=async()=>{
+  busy(T('正在保存…')); let ok=false;
+  try{ ok=await saveEditor(); }catch(e){} finally{ busy(false); }
+  if(!ok) return;
+  const meta=await getMeta(edMeta.id); closeEditor(); renderList();
+  draftReturn=meta.id; openDraft(meta);
+};
+
+/* --- crop tool for one page --- */
+const pcrop=$('#pcrop'), pcStage=$('#pcStage'), pcWrap=$('#pcWrap'), pcImg=$('#pcImg'), pcRect=$('#pcRect');
+let pc=null, pcDrag=null;
+async function openPageCrop(tile){
+  if(!edMeta) return;
+  const ni=Number(tile.dataset.nat), d=Number(tile.dataset.d);
+  busy(T('正在载入页面…')); let r=null, meta=null;
+  try{ const data=await getData(edMeta.id); meta=await getMeta(edMeta.id); r=data?await renderOnePage(data.parts,ni,1600):null; }catch(e){}
+  busy(false);
+  if(!r||!meta){ toast(T('这一页载入失败。')); return; }
+  const old=validCrop((meta.crops||{})[ni])?meta.crops[ni].slice():[0,0,1,1];
+  pc={tile,ni,d,url:r.url,w:r.w,h:r.h,rect:old.slice(),old};
+  pcImg.src=r.url; pcrop.hidden=false; layoutPC(); drawPC();
+}
+function layoutPC(){
+  if(!pc) return;
+  const W=pcStage.clientWidth-60, H=pcStage.clientHeight-60, s=Math.min(W/pc.w,H/pc.h), w=pc.w*s, h=pc.h*s;
+  pcWrap.style.width=w+'px'; pcWrap.style.height=h+'px'; pcWrap.style.left=(pcStage.clientWidth-w)/2+'px'; pcWrap.style.top=(pcStage.clientHeight-h)/2+'px';
+}
+function drawPC(){ const [x,y,w,h]=pc.rect; pcRect.style.left=x*100+'%'; pcRect.style.top=y*100+'%'; pcRect.style.width=w*100+'%'; pcRect.style.height=h*100+'%'; }
+function closePC(){ if(pc&&pc.url) URL.revokeObjectURL(pc.url); pc=null; pcDrag=null; pcImg.removeAttribute('src'); pcrop.hidden=true; }
+pcWrap.addEventListener('pointerdown',e=>{
+  if(!pc) return; const h=e.target.closest('.ph'); if(!h&&e.target!==pcRect) return;
+  e.preventDefault(); pcDrag={mode:h?h.dataset.h:'move',sx:e.clientX,sy:e.clientY,start:pc.rect.slice(),pid:e.pointerId};
+  try{ e.target.setPointerCapture(e.pointerId); }catch(_){}
+});
+window.addEventListener('pointermove',e=>{
+  if(!pcDrag||!pc||e.pointerId!==pcDrag.pid) return; e.preventDefault();
+  const R=pcWrap.getBoundingClientRect(), dx=(e.clientX-pcDrag.sx)/R.width, dy=(e.clientY-pcDrag.sy)/R.height, m=pcDrag.mode, MIN=0.05;
+  let [x,y,w,h]=pcDrag.start;
+  if(m==='move'){ x=Math.min(1-w,Math.max(0,x+dx)); y=Math.min(1-h,Math.max(0,y+dy)); }
+  else{
+    let l=x, t=y, r=x+w, b=y+h;
+    if(m.includes('w')) l=Math.min(r-MIN,Math.max(0,l+dx));
+    if(m.includes('e')) r=Math.max(l+MIN,Math.min(1,r+dx));
+    if(m.includes('n')) t=Math.min(b-MIN,Math.max(0,t+dy));
+    if(m.includes('s')) b=Math.max(t+MIN,Math.min(1,b+dy));
+    x=l; y=t; w=r-l; h=b-t;
+  }
+  pc.rect=[x,y,w,h]; drawPC();
+});
+const pcEnd=e=>{ if(pcDrag&&e.pointerId===pcDrag.pid) pcDrag=null; };
+window.addEventListener('pointerup',pcEnd); window.addEventListener('pointercancel',pcEnd);
+$('#pcReset').onclick=()=>{ if(pc){ pc.rect=[0,0,1,1]; drawPC(); } };
+$('#pcCancel').onclick=closePC;
+$('#pcDone').onclick=async()=>{
+  const c=pc; if(!c||!edMeta) return;
+  const rect=c.rect.map(v=>Math.round(v*10000)/10000);
+  const full=rect[0]<0.003&&rect[1]<0.003&&rect[2]>0.994&&rect[3]>0.994, newC=full?[0,0,1,1]:rect;
+  busy(T('正在保存…'));
+  try{
+    const meta=await getMeta(edMeta.id);
+    meta.crops=Object.assign({},meta.crops||{}); if(full) delete meta.crops[c.ni]; else meta.crops[c.ni]=rect;
+    await cropMarks(meta.id,c.d,c.old,newC,c.w,c.h); await markDirty(meta);
+    edMeta.crops=meta.crops;
+    const orig=edOrig.get(c.ni), im=c.tile.querySelector('img');
+    if(orig&&im){ if(full) im.src=orig; else{ const r=await cropImg(orig,rect,true); if(r.url!==orig) edUrls.push(r.url); im.src=r.url; } }
+    c.tile.classList.toggle('cropped',!full); relabelEditor();
+  }catch(e){ toast(T('保存失败，请再试一次。')); }
+  finally{ busy(false); closePC(); }
+};
+window.addEventListener('resize',()=>{ if(pc){ layoutPC(); drawPC(); } });
+
 /* ---------- photo draft (shoot page by page, optional scan) ---------- */
 const draftEl=$('#draft'), thumbsEl=$('#thumbs'), draftName=$('#draftName'), draftTitle=$('#draftTitle');
 const camInput=$('#cam'), addPhotos=$('#addPhotos'), shootBtn=$('#shootBtn'), draftSave=$('#draftSave'), draftCancel=$('#draftCancel'), scanBtn=$('#scanBtn');
@@ -527,12 +901,33 @@ function clearDraft(){ draft.forEach(it=>{ if(it.url) URL.revokeObjectURL(it.url
 function openDraft(target){
   clearDraft(); draftTarget=target||null;
   draftTitle.textContent=draftTarget?T('给“{0}”加页',draftTarget.name):T('拍照导入');
-  draftName.hidden=!!draftTarget;
+  draftName.hidden=!!draftTarget; buildInsertPos(); buildStrip();
   const d=new Date(); draftName.value=T('拍照曲谱 {0}月{1}日',d.getMonth()+1,d.getDate());
   draftCancel.textContent=T('取消'); draftCancel.classList.remove('confirm');
   setScanUI(); draftEl.hidden=false; draftEl.scrollTop=0; renderThumbs();
 }
-function closeDraft(){ clearDraft(); draftEl.hidden=true; draftTarget=null; }
+function validOrder(o,n){ return Array.isArray(o)&&o.length>0&&o.length<=n&&new Set(o).size===o.length&&o.every(i=>Number.isInteger(i)&&i>=0&&i<n); }
+const posRow=$('#posRow'), insertPos=$('#insertPos');
+insertPos.addEventListener('change',updateStrip);
+function buildInsertPos(){
+  posRow.hidden=!draftTarget; if(!draftTarget) return;
+  const prev=insertPos.value, n=Number(draftTarget.pages)||0; insertPos.innerHTML='';
+  const add=(v,t)=>{ const o=document.createElement('option'); o.value=String(v); o.textContent=t; insertPos.appendChild(o); };
+  add(n,T('放在最后面')); add(0,T('放在最前面'));
+  for(let i=1;i<n;i++) add(i,T('放在第 {0} 页后面',i));
+  insertPos.value=[...insertPos.options].some(o=>o.value===prev)?prev:String(n);
+}
+/* pages after the insert point move down, so their markup moves with them */
+async function shiftMarks(id,pos,n,total){
+  let rec=null; try{ rec=await getMarksRec(id); }catch(e){}
+  if(!rec||!rec.pages||!Object.keys(rec.pages).some(k=>Number(k)>=pos)) return;
+  const np={}, now=Date.now();
+  for(const k in rec.pages){ const kk=Number(k); if(kk<pos) np[k]=rec.pages[k]; else np[kk+n]={s:(rec.pages[k]||{}).s||[],u:now}; }
+  const dirty=new Set(rec.dirty||[]);
+  for(let k=pos;k<total;k++){ if(!np[k]) np[k]={s:[],u:now}; dirty.add(String(k)); }
+  rec.pages=np; rec.dirty=[...dirty]; await putMarksRec(rec);
+}
+function closeDraft(){ clearDraft(); clearStrip(); draftEl.hidden=true; draftTarget=null; const back=draftReturn; draftReturn=null; if(back) openEditor({id:back}); }
 
 /* --- image math for scan mode --- */
 function grayOf(d,n){ const g=new Uint8Array(n); for(let i=0,j=0;i<n;i++,j+=4) g[i]=(d[j]*299+d[j+1]*587+d[j+2]*114)/1000; return g; }
@@ -685,6 +1080,7 @@ function renderThumbs(){
   shootBtn.textContent=draft.length?T('再拍一页'):T('拍第一页');
   draftSave.textContent=draft.length?T('保存（{0} 页）',draft.length):T('保存');
   draftSave.disabled=!draft.length;
+  if(draftTarget) updateStrip();
 }
 async function thumbAction(i,a){
   const it=draft[i];
@@ -736,9 +1132,13 @@ draftSave.onclick=async()=>{
     if(draftTarget){
       const meta=await getMeta(draftTarget.id), data=await getData(draftTarget.id);
       if(!meta||!data) throw new Error(T('找不到原来的曲谱，请重新导入。'));
-      data.parts=data.parts.concat(parts); meta.pages+=parts.length;
-      await putData(data); await markDirty(meta);
-      toast(T('已给“{0}”加了 {1} 页',meta.name,parts.length));
+      const nat=meta.nat||meta.pages, n=parts.length;
+      const order=validOrder(meta.order,nat)?meta.order.slice():[...Array(meta.pages).keys()];
+      const old=order.length, pos=Math.max(0,Math.min(old,Number(insertPos.value)));
+      order.splice(pos,0,...Array.from({length:n},(_,k)=>nat+k));
+      data.parts=data.parts.concat(parts); meta.nat=nat+n; meta.pages=order.length; meta.order=order;
+      await putData(data); await shiftMarks(meta.id,pos,n,order.length); await markDirty(meta);
+      toast(pos>=old?T('已给“{0}”加了 {1} 页',meta.name,n):T('已插入 {0} 页，从第 {1} 页开始',n,pos+1));
     }else{
       const name=draftName.value.trim()||T('拍照曲谱');
       await createScore(name,parts,parts.length);
@@ -840,7 +1240,7 @@ async function applyCloud(){
     const m=local.get(id); if(!c||!m) continue;
     if(c.deleted){ if(!cur||cur.id!==id) await delScore(id); continue; }
     if(!m.dirty && (c.updated||0)>(m.updated||0)){
-      Object.assign(m,{name:c.name,secs:c.secs,mode:c.mode,half:c.half,invert:c.invert,pages:c.pages,updated:c.updated,synced:true});
+      Object.assign(m,{name:c.name,secs:c.secs,mode:c.mode,half:c.half,invert:c.invert,pages:c.pages,order:c.order||null,nat:c.nat||null,crops:c.crops||null,updated:c.updated,synced:true});
       if(assetKey(c.parts)!==m.assetKey) m.stale=true;
       await putMeta(m);
     }
@@ -889,7 +1289,7 @@ async function pushLocal(){
           p.asset=r.id; changed=true;
           await putData(data);
         }
-        const doc={name:m.name,pages:m.pages,created:m.created,secs:m.secs,mode:m.mode||'scroll',half:m.half!==false,invert:!!m.invert,
+        const doc={name:m.name,pages:m.pages,created:m.created,secs:m.secs,mode:m.mode||'scroll',half:m.half!==false,invert:!!m.invert,order:Array.isArray(m.order)?m.order:null,nat:m.nat||null,crops:m.crops||null,
           updated:m.updated||m.created,parts:data.parts.map(p=>({asset:p.asset,mime:p.mime,name:p.name||''}))};
         await cloud.col.doc(m.id).set(doc);
         m.synced=true; m.dirty=false; m.stale=false; m.assetKey=assetKey(data.parts); delete m.syncErr;
@@ -922,7 +1322,7 @@ async function pullScore(id,c,old){
     parts.push({mime:p.mime,name:p.name,asset:p.asset,buf:await r.arrayBuffer()});
   }
   const meta=Object.assign({},old||{},{id,name:c.name,pages:c.pages,created:c.created,secs:c.secs||40,mode:c.mode||'scroll',
-    half:c.half!==false,invert:!!c.invert,updated:c.updated||Date.now(),synced:true,dirty:false,stale:false,assetKey:assetKey(parts)});
+    half:c.half!==false,invert:!!c.invert,order:c.order||null,nat:c.nat||null,crops:c.crops||null,updated:c.updated||Date.now(),synced:true,dirty:false,stale:false,assetKey:assetKey(parts)});
   const data={id,parts}; await putData(data); await putMeta(meta);
   return {meta,data};
 }
@@ -952,7 +1352,7 @@ backupBtn.onclick=async()=>{
     for(let k=0;k<metas.length;k++){
       const m=metas[k], data=await getData(m.id); if(!data) continue;
       const parts=[]; for(const p of data.parts) parts.push({mime:p.mime,name:p.name||'',b64:await b64Of(p.buf)});
-      const meta={id:m.id,name:m.name,pages:m.pages,created:m.created,secs:m.secs,mode:m.mode,half:m.half!==false,invert:!!m.invert,updated:m.updated||m.created};
+      const meta={id:m.id,name:m.name,pages:m.pages,created:m.created,secs:m.secs,mode:m.mode,half:m.half!==false,invert:!!m.invert,order:Array.isArray(m.order)?m.order:null,nat:m.nat||null,crops:m.crops||null,updated:m.updated||m.created};
       let mk=null; try{ const r=await getMarksRec(m.id); mk=r&&r.pages?r.pages:null; }catch(e){}
       pieces.push((pieces.length>1?',':'')+JSON.stringify({meta,parts,marks:mk}));
     }
@@ -984,7 +1384,7 @@ async function restoreBackup(f){
       if(cd&&cd.deleted) rid=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
       const parts=s.parts.map(p=>({mime:String(p.mime||''),name:String(p.name||''),buf:bufOf(String(p.b64||''))}));
       const meta={id:rid,name:String(s.meta.name||T('未命名')),pages:Number(s.meta.pages)||parts.length,created:Number(s.meta.created)||Date.now(),
-        secs:Number(s.meta.secs)||40,mode:s.meta.mode==='page'?'page':'scroll',half:s.meta.half!==false,invert:!!s.meta.invert,updated:Date.now(),dirty:true};
+        secs:Number(s.meta.secs)||40,mode:s.meta.mode==='page'?'page':'scroll',half:s.meta.half!==false,invert:!!s.meta.invert,order:Array.isArray(s.meta.order)?s.meta.order.map(Number):null,nat:Number(s.meta.nat)||null,crops:(s.meta.crops&&typeof s.meta.crops==='object')?s.meta.crops:null,updated:Date.now(),dirty:true};
       await putData({id:meta.id,parts}); await putMeta(meta); added++;
       if(s.marks&&typeof s.marks==='object'){
         const pm={}; for(const k in s.marks){ if(!/^\d+$/.test(k)) continue; pm[k]={s:(((s.marks[k]||{}).s)||[]).map(cleanStroke).filter(Boolean),u:Date.now()}; }
@@ -1002,7 +1402,7 @@ let cur=null, pages=[], mode='scroll', step=0;
 
 function toBlob(c){ return new Promise(res=>{ try{ c.toBlob(b=>res(b),'image/jpeg',0.92); }catch(e){ res(null); } }); }
 async function renderParts(parts,onProg){
-  const out=[]; let done=0; const n=cur.pages;
+  const out=[]; let done=0; const n=cur.nat||cur.pages;
   const dpr=Math.min(window.devicePixelRatio||1,2);
   const targetW=Math.min(2000,Math.round(Math.max(screen.width,screen.height)*dpr));
   for(const p of parts){
@@ -1052,6 +1452,9 @@ async function openScore(id){
   try{ pages=await renderParts(data.parts,(i,n)=>busy(T('正在载入第 {0} / {1} 页…',i,n))); }
   catch(e){ busy(false); toast(T('载入失败：')+(e&&e.message?e.message:e)); closeReader(); return; }
   busy(false);
+  const crops=cur.crops||{};
+  for(const k in crops){ const i=Number(k); if(validCrop(crops[k])&&pages[i]){ try{ pages[i]=await cropImg(pages[i].url,crops[k],false); }catch(e){} } }
+  if(validOrder(cur.order,pages.length)) pages=cur.order.map(i=>pages[i]);
   if(cur.pages!==pages.length){ cur.pages=pages.length; putMeta(cur); }
   await loadMarks(cur.id);
   pagesEl.innerHTML='';
@@ -1080,7 +1483,7 @@ function closeReader(){
   reader.hidden=true; library.hidden=false; releaseWake(); cur=null; renderList();
 }
 
-let saveT=0;
+let saveT=0, pageHint=false;
 function saveSoon(){ clearTimeout(saveT); const m=cur; saveT=setTimeout(()=>{ if(m) markDirty(m); },600); }
 
 /* ---------- mode switching ---------- */
@@ -1090,7 +1493,8 @@ function applyMode(m){
   scrollView.hidden=!isScroll; pageView.hidden=isScroll;
   scrollCtl.hidden=!isScroll||marking; pageCtl.hidden=isScroll||marking; halfBtn.hidden=isScroll;
   modeScrollBtn.setAttribute('aria-pressed',String(isScroll)); modePageBtn.setAttribute('aria-pressed',String(!isScroll));
-  if(isScroll) updateProgress(); else renderStage();
+  if(isScroll) updateProgress();
+  else{ renderStage(); if(!pageHint){ pageHint=true; toast(T('点屏幕右侧翻页、左侧返回；点中间或左上角的按钮显示菜单。')); } }
 }
 function setMode(m){
   if(m===mode) return;
@@ -1403,6 +1807,7 @@ function updateProgress(){
   progI.style.width=(Math.max(0,Math.min(1,f))*100).toFixed(2)+'%';
 }
 $('#backBtn').onclick=closeReader;
+$('#menuFab').onclick=e=>{ e.stopPropagation(); showBars(); };
 modeScrollBtn.onclick=()=>setMode('scroll');
 modePageBtn.onclick=()=>setMode('page');
 halfBtn.onclick=()=>{
@@ -1466,7 +1871,8 @@ langBtn.onclick=()=>{
   if(syncArgs) setSync(T(...syncArgs));
   if(cloud&&cloudReady) updateSyncSummary();
   setScanUI();
-  if(!draftEl.hidden){ draftTitle.textContent=draftTarget?T('给“{0}”加页',draftTarget.name):T('拍照导入'); renderThumbs(); }
+  if(!pagesEd.hidden) relabelEditor();
+  if(!draftEl.hidden){ buildInsertPos(); updateStrip(); draftTitle.textContent=draftTarget?T('给“{0}”加页',draftTarget.name):T('拍照导入'); renderThumbs(); }
   if(cur&&pages.length){ updateSpeedUI(); setPlayUI(); setInkUI(); if(mode==='page') renderStage(); }
 };
 
